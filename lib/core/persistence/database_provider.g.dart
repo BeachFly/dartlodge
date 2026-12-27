@@ -9,6 +9,48 @@ part of 'database_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(burmaRoadEngine)
+final burmaRoadEngineProvider = BurmaRoadEngineProvider._();
+
+final class BurmaRoadEngineProvider
+    extends
+        $FunctionalProvider<BurmaRoadEngine, BurmaRoadEngine, BurmaRoadEngine>
+    with $Provider<BurmaRoadEngine> {
+  BurmaRoadEngineProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'burmaRoadEngineProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$burmaRoadEngineHash();
+
+  @$internal
+  @override
+  $ProviderElement<BurmaRoadEngine> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BurmaRoadEngine create(Ref ref) {
+    return burmaRoadEngine(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BurmaRoadEngine value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BurmaRoadEngine>(value),
+    );
+  }
+}
+
+String _$burmaRoadEngineHash() => r'00a1a901929ef6e754eb5692be63ca591019d5fc';
+
 @ProviderFor(sharedPreferences)
 final sharedPreferencesProvider = SharedPreferencesProvider._();
 
@@ -1090,6 +1132,154 @@ final class CorrectCheckoutPracticeDartUseCaseProvider
 
 String _$correctCheckoutPracticeDartUseCaseHash() =>
     r'8b53855a5ae9f45cd0e0cb578699d5cd65088251';
+
+@ProviderFor(processBurmaRoadDartUseCase)
+final processBurmaRoadDartUseCaseProvider =
+    ProcessBurmaRoadDartUseCaseProvider._();
+
+final class ProcessBurmaRoadDartUseCaseProvider
+    extends
+        $FunctionalProvider<
+          ProcessPracticeDartUseCase,
+          ProcessPracticeDartUseCase,
+          ProcessPracticeDartUseCase
+        >
+    with $Provider<ProcessPracticeDartUseCase> {
+  ProcessBurmaRoadDartUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'processBurmaRoadDartUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$processBurmaRoadDartUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ProcessPracticeDartUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ProcessPracticeDartUseCase create(Ref ref) {
+    return processBurmaRoadDartUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ProcessPracticeDartUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ProcessPracticeDartUseCase>(value),
+    );
+  }
+}
+
+String _$processBurmaRoadDartUseCaseHash() =>
+    r'be80923593905bc05063370846f3aad2e2687ceb';
+
+@ProviderFor(undoPracticeBurmaRoadLastDartUseCase)
+final undoPracticeBurmaRoadLastDartUseCaseProvider =
+    UndoPracticeBurmaRoadLastDartUseCaseProvider._();
+
+final class UndoPracticeBurmaRoadLastDartUseCaseProvider
+    extends
+        $FunctionalProvider<
+          UndoLastDartUseCase,
+          UndoLastDartUseCase,
+          UndoLastDartUseCase
+        >
+    with $Provider<UndoLastDartUseCase> {
+  UndoPracticeBurmaRoadLastDartUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'undoPracticeBurmaRoadLastDartUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() =>
+      _$undoPracticeBurmaRoadLastDartUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<UndoLastDartUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  UndoLastDartUseCase create(Ref ref) {
+    return undoPracticeBurmaRoadLastDartUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UndoLastDartUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UndoLastDartUseCase>(value),
+    );
+  }
+}
+
+String _$undoPracticeBurmaRoadLastDartUseCaseHash() =>
+    r'2ab406b6905f30d95e34ac17f5c6b7899c8e6fac';
+
+@ProviderFor(correctBurmaRoadDartUseCase)
+final correctBurmaRoadDartUseCaseProvider =
+    CorrectBurmaRoadDartUseCaseProvider._();
+
+final class CorrectBurmaRoadDartUseCaseProvider
+    extends
+        $FunctionalProvider<
+          CorrectDartUseCase,
+          CorrectDartUseCase,
+          CorrectDartUseCase
+        >
+    with $Provider<CorrectDartUseCase> {
+  CorrectBurmaRoadDartUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'correctBurmaRoadDartUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$correctBurmaRoadDartUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<CorrectDartUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  CorrectDartUseCase create(Ref ref) {
+    return correctBurmaRoadDartUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CorrectDartUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CorrectDartUseCase>(value),
+    );
+  }
+}
+
+String _$correctBurmaRoadDartUseCaseHash() =>
+    r'2df9fb2ceca8951db7606f514089f13657169cd0';
 
 @ProviderFor(createGameUseCase)
 final createGameUseCaseProvider = CreateGameUseCaseProvider._();

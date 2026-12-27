@@ -1,6 +1,8 @@
 // Database Provider
 // Contains Riverpod providers for database and repository access
 
+import '../../features/game/domain/engines/burma_road_engine.dart';
+
 import 'dart:convert';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -40,6 +42,9 @@ import '../../features/game/domain/usecases/create_game_use_case.dart';
 import '../../features/game/domain/models/game_config.dart';
 
 part 'database_provider.g.dart';
+
+@Riverpod(keepAlive: true)
+BurmaRoadEngine burmaRoadEngine(Ref ref) => const BurmaRoadEngine();
 
 @Riverpod(keepAlive: true)
 Future<SharedPreferences> sharedPreferences(Ref ref) =>
@@ -191,6 +196,30 @@ CorrectDartUseCase correctCheckoutPracticeDartUseCase(Ref ref) =>
     CorrectDartUseCase(
       ref.watch(undoPracticeCheckoutPracticeLastDartUseCaseProvider),
       ref.watch(processCheckoutPracticeDartUseCaseProvider).execute,
+      ref.watch(gameEventRepositoryProvider),
+    );
+
+@Riverpod(keepAlive: true)
+ProcessPracticeDartUseCase processBurmaRoadDartUseCase(Ref ref) =>
+    ProcessPracticeDartUseCase(
+      ref.watch(gameRepositoryProvider),
+      ref.watch(gameEventRepositoryProvider),
+      ref.watch(dartThrowRepositoryProvider),
+      ref.watch(burmaRoadEngineProvider),
+    );
+
+@Riverpod(keepAlive: true)
+UndoLastDartUseCase undoPracticeBurmaRoadLastDartUseCase(Ref ref) =>
+    UndoLastDartUseCase(
+      ref.watch(gameEventRepositoryProvider),
+      ref.watch(dartThrowRepositoryProvider),
+      ref.watch(burmaRoadEngineProvider),
+    );
+
+@Riverpod(keepAlive: true)
+CorrectDartUseCase correctBurmaRoadDartUseCase(Ref ref) => CorrectDartUseCase(
+      ref.watch(undoPracticeBurmaRoadLastDartUseCaseProvider),
+      ref.watch(processBurmaRoadDartUseCaseProvider).execute,
       ref.watch(gameEventRepositoryProvider),
     );
 
@@ -361,6 +390,7 @@ GetGameResultUseCase getGameResultUseCase(Ref ref) => GetGameResultUseCase(
       ref.watch(bobs27EngineProvider),
       ref.watch(shanghaiEngineProvider),
       ref.watch(checkoutPracticeEngineProvider),
+      ref.watch(burmaRoadEngineProvider),
     );
 
 /// Persists the last-used [GameConfig] per game category ('x01' or 'cricket').
