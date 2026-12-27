@@ -91,6 +91,7 @@ dependencies:
   # Settings "Contact us" row: opens a mailto: draft to the project address.
   # Already in the tree transitively via ultralytics_yolo.
   url_launcher: ^6.3.3
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
@@ -116,6 +117,7 @@ dev_dependencies:
   mockito: ^5.8.1
   flutter_launcher_icons: ^0.14.4
 
+  riverpod: any
 flutter_launcher_icons:
   android: true
   ios: false

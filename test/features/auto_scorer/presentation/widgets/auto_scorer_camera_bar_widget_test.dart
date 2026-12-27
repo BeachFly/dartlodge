@@ -3,7 +3,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/contribution_counter_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The uniform scale the counter is currently drawn at — the same probe the
@@ -34,7 +34,10 @@ void main() {
     bool showContributions = true,
   }) async {
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: Scaffold(
         body: AutoScorerCameraBar(

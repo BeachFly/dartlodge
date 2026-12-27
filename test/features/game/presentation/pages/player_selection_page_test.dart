@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -134,7 +134,10 @@ Widget _buildApp({
     child: MaterialApp.router(
       theme: theme,
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       routerConfig: router,
       builder: textScale == 1.0
@@ -556,7 +559,10 @@ void main() {
               () => _FakeAllPlayersNotifier(players)),
         ],
         child: Builder(builder: (context) {
-          return MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, routerConfig: router);
+          return MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, routerConfig: router);
         }),
       ),
     );
@@ -674,7 +680,10 @@ void main() {
             () => _FakeAllPlayersNotifier(players),
           ),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [
@@ -730,7 +739,10 @@ void main() {
           allPlayersProvider
               .overrideWith(() => _FakeAllPlayersNotifier(players)),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [
@@ -780,7 +792,10 @@ void main() {
           allPlayersProvider
               .overrideWith(() => _FakeAllPlayersNotifier(players)),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [
@@ -825,7 +840,10 @@ void main() {
           allPlayersProvider
               .overrideWith(() => _FakeAllPlayersNotifier(players)),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [
@@ -911,7 +929,10 @@ void main() {
             () => _FakeAllPlayersNotifier([]),
           ),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [
@@ -1017,7 +1038,10 @@ void main() {
           allPlayersProvider
               .overrideWith(() => _FakeAllPlayersNotifier([])),
         ],
-        child: MaterialApp.router(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, 
+        child: MaterialApp.router(localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ], supportedLocales: kSupportedLocales, 
           routerConfig: GoRouter(
             initialLocation: '/game/player-selection',
             routes: [

@@ -1,7 +1,7 @@
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_explanation_panel.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,7 +10,10 @@ void main() {
   Future<void> pump(WidgetTester tester, {required bool recordingOn}) async {
     fired = [];
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: Scaffold(
         body: AimExplanationPanel(

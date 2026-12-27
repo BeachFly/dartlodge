@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -27,7 +27,10 @@ Widget _wrap(List<PlayerLegSnapshot> history) => ProviderScope(
         playerLegHistoryProvider('p1').overrideWith((_) async => history),
       ],
       child: const MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
         home: Scaffold(body: PprTrendChartWidget(playerId: 'p1')),
       ),

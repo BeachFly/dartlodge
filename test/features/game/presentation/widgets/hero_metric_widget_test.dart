@@ -3,7 +3,7 @@
 // auto-scoring mode. Presentational and game-agnostic: value is a pre-formatted
 // String, with an optional uppercase caption and an optional value tint.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
@@ -16,6 +16,7 @@ Widget _wrap(Widget child, {bool dark = false}) {
     home: Scaffold(body: child),
   );
 }
+
 
 void main() {
   testWidgets('renders the value', (tester) async {

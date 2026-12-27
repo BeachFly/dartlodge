@@ -1,6 +1,6 @@
 import 'package:dart_lodge/core/widgets/heatmap_dartboard_widget.dart';
 import 'package:dart_lodge/core/widgets/heatmap_density.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _host(Widget child) => MaterialApp(

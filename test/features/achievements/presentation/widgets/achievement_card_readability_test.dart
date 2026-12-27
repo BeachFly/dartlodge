@@ -8,7 +8,7 @@
 // Cards are now full-width rows sized to their content, the date uses
 // `awardForeground`, and progress numbers are grouped per locale.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +58,10 @@ Future<void> _pumpPage(
     ],
     child: MaterialApp(
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       theme: dark ? AppTheme.dark() : AppTheme.light(),
       builder: (context, c) => MediaQuery(
@@ -129,7 +132,10 @@ void main() {
 
     Future<Color?> dateColor(WidgetTester tester, {required bool dark}) async {
       await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         locale: const Locale('en'),
         theme: dark ? AppTheme.dark() : AppTheme.light(),

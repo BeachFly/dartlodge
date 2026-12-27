@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/core/sound/sound_cue.dart';
@@ -59,7 +59,10 @@ void main() {
           soundPortProvider.overrideWith((ref) => sound),
         ],
         child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
           supportedLocales: kSupportedLocales,
           locale: locale,
           theme: AppTheme.light(),

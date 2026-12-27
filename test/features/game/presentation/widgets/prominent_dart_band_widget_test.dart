@@ -4,7 +4,7 @@
 // ('enter dart' / 'dart not thrown') with GameStatusBarWidget so the boards can
 // compose it without per-game branching.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +19,10 @@ import 'package:dart_lodge/l10n/supported_locales.dart';
 /// the auto-scorer does when a frame is stored.
 Widget _wrap(Widget child, {ProviderContainer? container}) {
   final app = MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     theme: AppTheme.light(),
     home: Scaffold(body: child),

@@ -4,7 +4,7 @@
 // cue, and the prefix is excluded from semantics so the screen-reader names
 // (and the e2e selectors "Triple 20 20") are unchanged.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
@@ -15,7 +15,10 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap({bool dark = false}) => MaterialApp(
       theme: dark ? AppTheme.dark() : AppTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SizedBox(

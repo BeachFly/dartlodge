@@ -2,7 +2,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/calibration_marker_diagram_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pumps a host screen whose button pushes the tips view, recording the value it
@@ -10,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// contract (false = keep showing, true = remember).
 Future<void> _open(WidgetTester tester, void Function(bool?) sink) async {
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     home: Builder(
       builder: (context) => Scaffold(
@@ -34,7 +37,10 @@ void main() {
   testWidgets('renders the setup tips and always-visible controls',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: const AutoScorerSetupTipsView(),
     ));
@@ -76,7 +82,10 @@ void main() {
   testWidgets('review mode hides the checkbox + Continue action',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: const AutoScorerSetupTipsView(reviewOnly: true),
     ));

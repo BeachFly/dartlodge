@@ -2,7 +2,7 @@
 // the player is on, so they know whether they still have a 2nd visit
 // available or are on their final 3 darts.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -13,7 +13,10 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       theme: AppTheme.light(),
       home: Scaffold(body: child),

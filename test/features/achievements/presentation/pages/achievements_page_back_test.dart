@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +41,10 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         locale: const Locale('en'),
         theme: AppTheme.light(),
@@ -85,7 +88,10 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         locale: const Locale('en'),
         theme: AppTheme.light(),

@@ -2,7 +2,7 @@
 // Around the Clock variant selector (#257) is the headline coverage here:
 // the panel rendered an empty body for ATC before this PR.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -21,7 +21,10 @@ Future<GameConfig?> _openPanel(
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     theme: AppTheme.light(),
     home: Scaffold(
@@ -69,7 +72,10 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         theme: AppTheme.light(),
         home: Scaffold(
@@ -167,7 +173,10 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         theme: AppTheme.light(),
         home: Scaffold(
@@ -248,7 +257,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             locale: Locale(entry.key),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
             supportedLocales: kSupportedLocales,
             theme: AppTheme.light(),
             builder: (context, child) => MediaQuery(

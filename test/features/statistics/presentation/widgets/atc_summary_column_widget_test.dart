@@ -5,7 +5,7 @@
 // the FittedBox guard. Test renders the widget in a tight column and
 // asserts the "100%" Text stays on a single line.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -17,7 +17,10 @@ import 'package:dart_lodge/features/statistics/presentation/widgets/atc_summary_
 Widget _wrap(Widget child, {double width = 90, Locale? locale}) {
   return MaterialApp(
     locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     theme: AppTheme.light(),
     home: Scaffold(

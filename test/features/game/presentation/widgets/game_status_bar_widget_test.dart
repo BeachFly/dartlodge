@@ -5,7 +5,7 @@
 // never threw. They're now empty-string sentinels — the status bar
 // must render them as the "dart not thrown" placeholder icon.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -15,7 +15,10 @@ import 'package:dart_lodge/l10n/supported_locales.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     theme: AppTheme.light(),
     home: Scaffold(body: child),

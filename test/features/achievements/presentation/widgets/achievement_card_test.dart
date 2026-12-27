@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/achievements/domain/achievement_status.dart';
@@ -13,7 +13,10 @@ void main() {
 
   Future<void> pump(WidgetTester tester, Widget child) =>
       tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         locale: const Locale('en'),
         theme: AppTheme.light(),

@@ -9,7 +9,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +35,10 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
   theme: dark ? AppTheme.dark() : AppTheme.light(),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
@@ -265,7 +268,10 @@ void main() {
       ],
       child: MaterialApp(
         theme: dark ? AppTheme.dark() : AppTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: const PlayerStatsPage(playerId: 'p1'),
       ),

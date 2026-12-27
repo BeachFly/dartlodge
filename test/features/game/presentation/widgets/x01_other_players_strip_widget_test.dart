@@ -1,7 +1,7 @@
 // #443 — the camera-first X01 layout shows the active player's score as the
 // hero metric and the other players' remaining scores in this compact strip.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';

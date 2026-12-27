@@ -2,13 +2,15 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Auto-discovered by `flutter test`. Disables continuous animations
 /// (e.g. `PulsingNextButtonWidget`) so `pumpAndSettle` doesn't hang on
-/// indefinite repeats. Tests that need real animation timing can flip
-/// `accessibilityFeaturesTestValue` back per-test.
+/// indefinite repeats, and prevents `google_fonts` from triggering async
+/// runtime font notifications across test teardown.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   final binding = TestWidgetsFlutterBinding.instance;
   binding.platformDispatcher.accessibilityFeaturesTestValue =
       const _DisableAnimations();

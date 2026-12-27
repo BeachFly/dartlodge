@@ -4,7 +4,7 @@
 // silently wasted a dart because the engine accepted the throw but did
 // not advance the target.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +31,10 @@ Widget _wrap(Widget child, {bool simplified = false}) {
     ],
     child: MaterialApp(
       theme: AppTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: child),
     ),

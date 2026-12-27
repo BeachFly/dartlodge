@@ -4,7 +4,7 @@
 // Double is armed, non-selectable when Triple is armed. The widget must emit the
 // same segment strings as the full grid so the engine is unchanged.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
@@ -16,7 +16,10 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 Widget _wrap(Widget child, {bool dark = false}) {
   return MaterialApp(
     theme: dark ? AppTheme.dark() : AppTheme.light(),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
   );

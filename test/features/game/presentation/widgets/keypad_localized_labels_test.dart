@@ -4,7 +4,7 @@
 // "Single 20" / "Miss" in English. English stays byte-identical: the e2e
 // suite selects keys by these names ("Triple 20 20", "Miss MISS").
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +22,10 @@ Widget _wrap(Widget child, Locale locale) => ProviderScope(
       child: MaterialApp(
         theme: AppTheme.light(),
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: child),
       ),

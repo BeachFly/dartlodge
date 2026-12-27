@@ -5,7 +5,7 @@
 // covers the arithmetic directly, including the two branches a page cannot
 // reach.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';

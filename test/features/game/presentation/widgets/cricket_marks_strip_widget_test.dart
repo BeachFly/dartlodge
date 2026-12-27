@@ -3,7 +3,7 @@
 // it is the at-distance version: marks are painted glyphs (CricketMarkPainter),
 // so tests find cells via their Semantics labels, not text glyphs.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';

@@ -4,7 +4,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_status_
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/calibration_marker_diagram_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecognitionState _state(RecognitionGrade grade,
@@ -25,7 +25,10 @@ Future<BoxDecoration> _pump(
   String message = 'Ready to score.',
 }) async {
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
     supportedLocales: kSupportedLocales,
     home: Scaffold(
       body: AimStatusBanner(
@@ -63,7 +66,10 @@ void main() {
   testWidgets('it shows the message and the board diagram together',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: Scaffold(
         body: AimStatusBanner(
@@ -113,7 +119,10 @@ void main() {
     // the live board above it: that is exactly when the player is nudging the
     // camera and wants to watch the markers arrive one by one.
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: kSupportedLocales,
       home: Scaffold(
         body: AimStatusBanner(

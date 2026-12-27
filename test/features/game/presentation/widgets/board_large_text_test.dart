@@ -5,7 +5,7 @@
 // entry point for dart correction — were clipped off the right edge; at 2.0×
 // no badge was visible at all, and the X01 keypad stacked "19" as "1" / "9".
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,7 +33,10 @@ Future<void> _pumpScaled(
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, c) => MediaQuery(
         data: MediaQuery.of(context)

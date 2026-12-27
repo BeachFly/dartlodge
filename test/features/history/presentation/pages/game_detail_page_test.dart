@@ -4,7 +4,7 @@
 // route through gameResultProvider to ShanghaiSummaryWidget /
 // PracticeSummaryWidget respectively.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,6 +40,7 @@ Game _makeGame(GameType type) {
         inStrategy: 'straight',
         outStrategy: 'double',
       ),
+    GameType.burmaRoad => const GameConfig.burmaRoad(),
     GameType.cricket => const GameConfig.cricket(),
     GameType.shanghai => const GameConfig.shanghai(),
     GameType.aroundTheClock => const GameConfig.aroundTheClock(),
@@ -103,7 +104,10 @@ Widget _pump({
     child: MaterialApp(
       theme: AppTheme.light(),
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+  ...AppLocalizations.localizationsDelegates,
+  ...GlobalMaterialLocalizations.delegates,
+]     ,
       supportedLocales: kSupportedLocales,
       home: const GameDetailPage(gameId: 'game-1'),
     ),
@@ -122,6 +126,9 @@ void main() {
       // Positive control for the practice "no LEG BREAKDOWN" checks below:
       // with no finished leg, X01 still shows the section label.
       expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
     });
 
     testWidgets('Cricket renders GameSummarySectionWidget', (tester) async {

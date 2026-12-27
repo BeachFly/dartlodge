@@ -2,7 +2,7 @@
 // the hero metric and the other players' progress in this compact strip
 // (multi-player ATC / Shanghai).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';

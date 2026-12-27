@@ -5,7 +5,7 @@
 // (4.5:1, text). They now resolve through `AppTheme.boardAccent`: the
 // adaptive `primary` on light, the neon (unchanged) on dark.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
@@ -24,7 +24,10 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
       theme: dark ? AppTheme.dark() : AppTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: child),
     );

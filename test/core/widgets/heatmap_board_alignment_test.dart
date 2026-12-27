@@ -10,7 +10,7 @@ import 'package:dart_lodge/core/widgets/dartboard_face_painter.dart';
 import 'package:dart_lodge/core/widgets/heatmap_dartboard_widget.dart';
 import 'package:dart_lodge/core/widgets/heatmap_density.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/scoring/dartboard_scorer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 

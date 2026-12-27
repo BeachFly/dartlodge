@@ -5,7 +5,7 @@
 // varying the competitor's starting score and current score across
 // each test case and asserting the PPR value never moves.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';

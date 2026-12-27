@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/features/game/presentation/rules/rules_bottom_sheet.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -6,7 +6,10 @@ import 'package:dart_lodge/l10n/supported_locales.dart';
 
 void main() {
   Widget _host() => MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
@@ -33,7 +36,10 @@ void main() {
   testWidgets('shows "Rules unavailable." for an unknown slug', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
         supportedLocales: kSupportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
