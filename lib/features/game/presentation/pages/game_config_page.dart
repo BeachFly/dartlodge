@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/core/utils/app_colors.dart';
@@ -151,6 +151,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       bobs27: (_) => [],
       checkoutPractice: (c) => _buildCheckoutPracticeFields(l10n, c),
       countUp: (c) => _buildCountUpFields(l10n, c),
+      burmaRoad: (c) => _buildBurmaRoadFields(l10n, c),
     );
   }
 
@@ -429,6 +430,99 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       ),
     ];
   }
+
+  List<Widget> _buildBurmaRoadFields(
+    AppLocalizations l10n, BurmaRoadGameConfig c) {
+  final previewTargets = buildBurmaRoadTargets(
+    direction: c.direction,
+    numbers: c.numbers,
+    includeDoubles: c.includeDoubles,
+    includeTriples: c.includeTriples,
+    includeThreeInABed: c.includeThreeInABed,
+    includeBull: c.includeBull,
+  );
+
+  return [
+    _FieldSection(
+      label: 'ORDER',
+      child: _SegmentedOptionGroup<String>(
+        values: const ['topDown', 'bottomUp'],
+        labels: const ['20 → BULL (TOP DOWN)', '15 → BULL (BOTTOM UP)'],
+        selected: c.direction,
+        onSelected: (v) =>
+            setState(() => _draftConfig = c.copyWith(direction: v)),
+      ),
+    ),
+    const SizedBox(height: AppSpacing.space4),
+    _FieldSection(
+      label: 'NUMBERS',
+      child: Wrap(
+        spacing: AppSpacing.space2,
+        runSpacing: AppSpacing.space2,
+        children: [
+          for (final num in const [20, 19, 18, 17, 16, 15])
+            FilterChip(
+              label: Text('$num'),
+              selected: c.numbers.contains(num),
+              onSelected: (selected) {
+                final updated = List<int>.from(c.numbers);
+                if (selected) {
+                  updated.add(num);
+                } else if (updated.length > 1) {
+                  updated.remove(num);
+                }
+                setState(() => _draftConfig = c.copyWith(numbers: updated));
+              },
+            ),
+        ],
+      ),
+    ),
+    const SizedBox(height: AppSpacing.space4),
+    _FieldSection(
+      label: 'SPECIAL TARGETS',
+      child: Wrap(
+        spacing: AppSpacing.space2,
+        runSpacing: AppSpacing.space2,
+        children: [
+          FilterChip(
+            label: const Text('Doubles'),
+            selected: c.includeDoubles,
+            onSelected: (v) => setState(
+                () => _draftConfig = c.copyWith(includeDoubles: v)),
+          ),
+          FilterChip(
+            label: const Text('Triples'),
+            selected: c.includeTriples,
+            onSelected: (v) => setState(
+                () => _draftConfig = c.copyWith(includeTriples: v)),
+          ),
+          FilterChip(
+            label: const Text('3 in a Bed'),
+            selected: c.includeThreeInABed,
+            onSelected: (v) => setState(
+                () => _draftConfig = c.copyWith(includeThreeInABed: v)),
+          ),
+          FilterChip(
+            label: const Text('Bull'),
+            selected: c.includeBull,
+            onSelected: (v) =>
+                setState(() => _draftConfig = c.copyWith(includeBull: v)),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: AppSpacing.space4),
+    _FieldSection(
+      label: 'ROUND SEQUENCE (${previewTargets.length} ROUNDS)',
+      child: Text(
+        previewTargets.join(' → '),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+      ),
+    ),
+  ];
+}
 
   List<Widget> _buildShanghaiFields(AppLocalizations l10n, ShanghaiGameConfig c) {
     return [

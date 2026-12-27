@@ -6,6 +6,7 @@
 // `GameResult` variant matches the expected field values.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/features/game/domain/engines/burma_road_engine.dart';
 
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/engines/stateless_around_the_clock_engine.dart';
@@ -38,6 +39,7 @@ void main() {
       StatelessBobs27Engine(),
       StatelessShanghaiEngine(),
       StatelessCheckoutPracticeEngine(),
+      const BurmaRoadEngine(),
     );
   });
 

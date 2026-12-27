@@ -16,7 +16,11 @@ GameResult _$GameResultFromJson(
   Map<String, dynamic> json
 ) {
         switch (json['runtimeType']) {
-                  case 'aroundTheClock':
+                  case 'burmaRoad':
+          return BurmaRoadResult.fromJson(
+            json
+          );
+                case 'aroundTheClock':
           return AroundTheClockResult.fromJson(
             json
           );
@@ -94,10 +98,11 @@ extension GameResultPatterns on GameResult {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AroundTheClockResult value)?  aroundTheClock,TResult Function( Catch40Result value)?  catch40,TResult Function( Bobs27Result value)?  bobs27,TResult Function( CheckoutPracticeResult value)?  checkoutPractice,TResult Function( ShanghaiResult value)?  shanghai,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BurmaRoadResult value)?  burmaRoad,TResult Function( AroundTheClockResult value)?  aroundTheClock,TResult Function( Catch40Result value)?  catch40,TResult Function( Bobs27Result value)?  bobs27,TResult Function( CheckoutPracticeResult value)?  checkoutPractice,TResult Function( ShanghaiResult value)?  shanghai,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case AroundTheClockResult() when aroundTheClock != null:
+case BurmaRoadResult() when burmaRoad != null:
+return burmaRoad(_that);case AroundTheClockResult() when aroundTheClock != null:
 return aroundTheClock(_that);case Catch40Result() when catch40 != null:
 return catch40(_that);case Bobs27Result() when bobs27 != null:
 return bobs27(_that);case CheckoutPracticeResult() when checkoutPractice != null:
@@ -120,10 +125,11 @@ return shanghai(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AroundTheClockResult value)  aroundTheClock,required TResult Function( Catch40Result value)  catch40,required TResult Function( Bobs27Result value)  bobs27,required TResult Function( CheckoutPracticeResult value)  checkoutPractice,required TResult Function( ShanghaiResult value)  shanghai,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BurmaRoadResult value)  burmaRoad,required TResult Function( AroundTheClockResult value)  aroundTheClock,required TResult Function( Catch40Result value)  catch40,required TResult Function( Bobs27Result value)  bobs27,required TResult Function( CheckoutPracticeResult value)  checkoutPractice,required TResult Function( ShanghaiResult value)  shanghai,}){
 final _that = this;
 switch (_that) {
-case AroundTheClockResult():
+case BurmaRoadResult():
+return burmaRoad(_that);case AroundTheClockResult():
 return aroundTheClock(_that);case Catch40Result():
 return catch40(_that);case Bobs27Result():
 return bobs27(_that);case CheckoutPracticeResult():
@@ -142,10 +148,11 @@ return shanghai(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AroundTheClockResult value)?  aroundTheClock,TResult? Function( Catch40Result value)?  catch40,TResult? Function( Bobs27Result value)?  bobs27,TResult? Function( CheckoutPracticeResult value)?  checkoutPractice,TResult? Function( ShanghaiResult value)?  shanghai,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BurmaRoadResult value)?  burmaRoad,TResult? Function( AroundTheClockResult value)?  aroundTheClock,TResult? Function( Catch40Result value)?  catch40,TResult? Function( Bobs27Result value)?  bobs27,TResult? Function( CheckoutPracticeResult value)?  checkoutPractice,TResult? Function( ShanghaiResult value)?  shanghai,}){
 final _that = this;
 switch (_that) {
-case AroundTheClockResult() when aroundTheClock != null:
+case BurmaRoadResult() when burmaRoad != null:
+return burmaRoad(_that);case AroundTheClockResult() when aroundTheClock != null:
 return aroundTheClock(_that);case Catch40Result() when catch40 != null:
 return catch40(_that);case Bobs27Result() when bobs27 != null:
 return bobs27(_that);case CheckoutPracticeResult() when checkoutPractice != null:
@@ -167,9 +174,10 @@ return shanghai(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)?  aroundTheClock,TResult Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)?  catch40,TResult Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)?  bobs27,TResult Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)?  checkoutPractice,TResult Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  shanghai,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( List<BurmaRoadCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  burmaRoad,TResult Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)?  aroundTheClock,TResult Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)?  catch40,TResult Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)?  bobs27,TResult Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)?  checkoutPractice,TResult Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  shanghai,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case AroundTheClockResult() when aroundTheClock != null:
+case BurmaRoadResult() when burmaRoad != null:
+return burmaRoad(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_that.endedEarly);case AroundTheClockResult() when aroundTheClock != null:
 return aroundTheClock(_that.competitors,_that.winnerCompetitorId,_that.doublesOnly);case Catch40Result() when catch40 != null:
 return catch40(_that.competitorName,_that.score,_that.targetsCleared,_that.endedEarly);case Bobs27Result() when bobs27 != null:
 return bobs27(_that.competitorName,_that.finalScore,_that.roundReached,_that.bustedToZero,_that.endedEarly);case CheckoutPracticeResult() when checkoutPractice != null:
@@ -192,9 +200,10 @@ return shanghai(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)  aroundTheClock,required TResult Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)  catch40,required TResult Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)  bobs27,required TResult Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)  checkoutPractice,required TResult Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)  shanghai,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( List<BurmaRoadCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)  burmaRoad,required TResult Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)  aroundTheClock,required TResult Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)  catch40,required TResult Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)  bobs27,required TResult Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)  checkoutPractice,required TResult Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)  shanghai,}) {final _that = this;
 switch (_that) {
-case AroundTheClockResult():
+case BurmaRoadResult():
+return burmaRoad(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_that.endedEarly);case AroundTheClockResult():
 return aroundTheClock(_that.competitors,_that.winnerCompetitorId,_that.doublesOnly);case Catch40Result():
 return catch40(_that.competitorName,_that.score,_that.targetsCleared,_that.endedEarly);case Bobs27Result():
 return bobs27(_that.competitorName,_that.finalScore,_that.roundReached,_that.bustedToZero,_that.endedEarly);case CheckoutPracticeResult():
@@ -213,9 +222,10 @@ return shanghai(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)?  aroundTheClock,TResult? Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)?  catch40,TResult? Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)?  bobs27,TResult? Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)?  checkoutPractice,TResult? Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  shanghai,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( List<BurmaRoadCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  burmaRoad,TResult? Function( List<AtcCompetitorResult> competitors,  String? winnerCompetitorId,  bool doublesOnly)?  aroundTheClock,TResult? Function( String competitorName,  int score,  int targetsCleared,  bool endedEarly)?  catch40,TResult? Function( String competitorName,  int finalScore,  int roundReached,  bool bustedToZero,  bool endedEarly)?  bobs27,TResult? Function( String competitorName,  int attempts,  int successes,  int dartsThrown,  int fromScore,  int? targetSuccesses,  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget)?  checkoutPractice,TResult? Function( List<ShanghaiCompetitorResult> competitors,  String? winnerCompetitorId,  int totalRounds,  bool endedEarly)?  shanghai,}) {final _that = this;
 switch (_that) {
-case AroundTheClockResult() when aroundTheClock != null:
+case BurmaRoadResult() when burmaRoad != null:
+return burmaRoad(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_that.endedEarly);case AroundTheClockResult() when aroundTheClock != null:
 return aroundTheClock(_that.competitors,_that.winnerCompetitorId,_that.doublesOnly);case Catch40Result() when catch40 != null:
 return catch40(_that.competitorName,_that.score,_that.targetsCleared,_that.endedEarly);case Bobs27Result() when bobs27 != null:
 return bobs27(_that.competitorName,_that.finalScore,_that.roundReached,_that.bustedToZero,_that.endedEarly);case CheckoutPracticeResult() when checkoutPractice != null:
@@ -225,6 +235,93 @@ return shanghai(_that.competitors,_that.winnerCompetitorId,_that.totalRounds,_th
 
 }
 }
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class BurmaRoadResult implements GameResult {
+  const BurmaRoadResult({required  List<BurmaRoadCompetitorResult> competitors, required this.winnerCompetitorId, required this.totalRounds, this.endedEarly = false,  String? $type}): _competitors = competitors,$type = $type ?? 'burmaRoad';
+  factory BurmaRoadResult.fromJson(Map<String, dynamic> json) => _$BurmaRoadResultFromJson(json);
+
+ final  List<BurmaRoadCompetitorResult> _competitors;
+ List<BurmaRoadCompetitorResult> get competitors {
+  if (_competitors is EqualUnmodifiableListView) return _competitors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_competitors);
+}
+
+ final  String? winnerCompetitorId;
+ final  int totalRounds;
+@JsonKey() final  bool endedEarly;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
+
+
+/// Create a copy of GameResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BurmaRoadResultCopyWith<BurmaRoadResult> get copyWith => _$BurmaRoadResultCopyWithImpl<BurmaRoadResult>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$BurmaRoadResultToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BurmaRoadResult&&const DeepCollectionEquality().equals(other.competitors, _competitors)&&(identical(other.winnerCompetitorId, winnerCompetitorId) || other.winnerCompetitorId == winnerCompetitorId)&&(identical(other.totalRounds, totalRounds) || other.totalRounds == totalRounds)&&(identical(other.endedEarly, endedEarly) || other.endedEarly == endedEarly));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_competitors),winnerCompetitorId,totalRounds,endedEarly);
+}
+
+@override
+String toString() {
+    return 'GameResult.burmaRoad(competitors: $competitors, winnerCompetitorId: $winnerCompetitorId, totalRounds: $totalRounds, endedEarly: $endedEarly)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BurmaRoadResultCopyWith<$Res> implements $GameResultCopyWith<$Res> {
+  factory $BurmaRoadResultCopyWith(BurmaRoadResult value, $Res Function(BurmaRoadResult) _then) = _$BurmaRoadResultCopyWithImpl;
+@useResult
+$Res call({
+ List<BurmaRoadCompetitorResult> competitors, String? winnerCompetitorId, int totalRounds, bool endedEarly
+});
+
+
+
+
+}
+/// @nodoc
+class _$BurmaRoadResultCopyWithImpl<$Res>
+    implements $BurmaRoadResultCopyWith<$Res> {
+  _$BurmaRoadResultCopyWithImpl(this._self, this._then);
+
+  final BurmaRoadResult _self;
+  final $Res Function(BurmaRoadResult) _then;
+
+/// Create a copy of GameResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? competitors = null,Object? winnerCompetitorId = freezed,Object? totalRounds = null,Object? endedEarly = null,}) {
+  return _then(BurmaRoadResult(
+competitors: null == competitors ? _self._competitors : competitors // ignore: cast_nullable_to_non_nullable
+as List<BurmaRoadCompetitorResult>,winnerCompetitorId: freezed == winnerCompetitorId ? _self.winnerCompetitorId : winnerCompetitorId // ignore: cast_nullable_to_non_nullable
+as String?,totalRounds: null == totalRounds ? _self.totalRounds : totalRounds // ignore: cast_nullable_to_non_nullable
+as int,endedEarly: null == endedEarly ? _self.endedEarly : endedEarly // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
 
 }
 
@@ -1220,6 +1317,282 @@ as String,competitorName: null == competitorName ? _self.competitorName : compet
 as String,totalScore: null == totalScore ? _self.totalScore : totalScore // ignore: cast_nullable_to_non_nullable
 as int,shanghaiBonuses: null == shanghaiBonuses ? _self.shanghaiBonuses : shanghaiBonuses // ignore: cast_nullable_to_non_nullable
 as int,bestRound: null == bestRound ? _self.bestRound : bestRound // ignore: cast_nullable_to_non_nullable
+as int,roundsPlayed: null == roundsPlayed ? _self.roundsPlayed : roundsPlayed // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$BurmaRoadCompetitorResult {
+
+ String get competitorId; String get competitorName; int get finalScore; int get hits; int get roundsPlayed;
+/// Create a copy of BurmaRoadCompetitorResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BurmaRoadCompetitorResultCopyWith<BurmaRoadCompetitorResult> get copyWith => _$BurmaRoadCompetitorResultCopyWithImpl<BurmaRoadCompetitorResult>(this as BurmaRoadCompetitorResult, _$identity);
+
+  /// Serializes this BurmaRoadCompetitorResult to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as BurmaRoadCompetitorResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BurmaRoadCompetitorResult&&(identical(other.competitorId, _this.competitorId) || other.competitorId == _this.competitorId)&&(identical(other.competitorName, _this.competitorName) || other.competitorName == _this.competitorName)&&(identical(other.finalScore, _this.finalScore) || other.finalScore == _this.finalScore)&&(identical(other.hits, _this.hits) || other.hits == _this.hits)&&(identical(other.roundsPlayed, _this.roundsPlayed) || other.roundsPlayed == _this.roundsPlayed));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as BurmaRoadCompetitorResult;
+  return Object.hash(runtimeType,_this.competitorId,_this.competitorName,_this.finalScore,_this.hits,_this.roundsPlayed);
+}
+
+@override
+String toString() {
+  final _this = this as BurmaRoadCompetitorResult;
+  return 'BurmaRoadCompetitorResult(competitorId: ${_this.competitorId}, competitorName: ${_this.competitorName}, finalScore: ${_this.finalScore}, hits: ${_this.hits}, roundsPlayed: ${_this.roundsPlayed})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BurmaRoadCompetitorResultCopyWith<$Res>  {
+  factory $BurmaRoadCompetitorResultCopyWith(BurmaRoadCompetitorResult value, $Res Function(BurmaRoadCompetitorResult) _then) = _$BurmaRoadCompetitorResultCopyWithImpl;
+@useResult
+$Res call({
+ String competitorId, String competitorName, int finalScore, int hits, int roundsPlayed
+});
+
+
+
+
+}
+/// @nodoc
+class _$BurmaRoadCompetitorResultCopyWithImpl<$Res>
+    implements $BurmaRoadCompetitorResultCopyWith<$Res> {
+  _$BurmaRoadCompetitorResultCopyWithImpl(this._self, this._then);
+
+  final BurmaRoadCompetitorResult _self;
+  final $Res Function(BurmaRoadCompetitorResult) _then;
+
+/// Create a copy of BurmaRoadCompetitorResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? competitorId = null,Object? competitorName = null,Object? finalScore = null,Object? hits = null,Object? roundsPlayed = null,}) {
+  return _then(BurmaRoadCompetitorResult(
+competitorId: null == competitorId ? _self.competitorId : competitorId // ignore: cast_nullable_to_non_nullable
+as String,competitorName: null == competitorName ? _self.competitorName : competitorName // ignore: cast_nullable_to_non_nullable
+as String,finalScore: null == finalScore ? _self.finalScore : finalScore // ignore: cast_nullable_to_non_nullable
+as int,hits: null == hits ? _self.hits : hits // ignore: cast_nullable_to_non_nullable
+as int,roundsPlayed: null == roundsPlayed ? _self.roundsPlayed : roundsPlayed // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [BurmaRoadCompetitorResult].
+extension BurmaRoadCompetitorResultPatterns on BurmaRoadCompetitorResult {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BurmaRoadCompetitorResult value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _BurmaRoadCompetitorResult value)  $default,){
+final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _BurmaRoadCompetitorResult value)?  $default,){
+final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String competitorId,  String competitorName,  int finalScore,  int hits,  int roundsPlayed)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult() when $default != null:
+return $default(_that.competitorId,_that.competitorName,_that.finalScore,_that.hits,_that.roundsPlayed);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String competitorId,  String competitorName,  int finalScore,  int hits,  int roundsPlayed)  $default,) {final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult():
+return $default(_that.competitorId,_that.competitorName,_that.finalScore,_that.hits,_that.roundsPlayed);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String competitorId,  String competitorName,  int finalScore,  int hits,  int roundsPlayed)?  $default,) {final _that = this;
+switch (_that) {
+case _BurmaRoadCompetitorResult() when $default != null:
+return $default(_that.competitorId,_that.competitorName,_that.finalScore,_that.hits,_that.roundsPlayed);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _BurmaRoadCompetitorResult implements BurmaRoadCompetitorResult {
+  const _BurmaRoadCompetitorResult({required this.competitorId, required this.competitorName, required this.finalScore, required this.hits, required this.roundsPlayed});
+  factory _BurmaRoadCompetitorResult.fromJson(Map<String, dynamic> json) => _$BurmaRoadCompetitorResultFromJson(json);
+
+@override final  String competitorId;
+@override final  String competitorName;
+@override final  int finalScore;
+@override final  int hits;
+@override final  int roundsPlayed;
+
+/// Create a copy of BurmaRoadCompetitorResult
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$BurmaRoadCompetitorResultCopyWith<_BurmaRoadCompetitorResult> get copyWith => __$BurmaRoadCompetitorResultCopyWithImpl<_BurmaRoadCompetitorResult>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$BurmaRoadCompetitorResultToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BurmaRoadCompetitorResult&&(identical(other.competitorId, competitorId) || other.competitorId == competitorId)&&(identical(other.competitorName, competitorName) || other.competitorName == competitorName)&&(identical(other.finalScore, finalScore) || other.finalScore == finalScore)&&(identical(other.hits, hits) || other.hits == hits)&&(identical(other.roundsPlayed, roundsPlayed) || other.roundsPlayed == roundsPlayed));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,competitorId,competitorName,finalScore,hits,roundsPlayed);
+}
+
+@override
+String toString() {
+    return 'BurmaRoadCompetitorResult(competitorId: $competitorId, competitorName: $competitorName, finalScore: $finalScore, hits: $hits, roundsPlayed: $roundsPlayed)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$BurmaRoadCompetitorResultCopyWith<$Res> implements $BurmaRoadCompetitorResultCopyWith<$Res> {
+  factory _$BurmaRoadCompetitorResultCopyWith(_BurmaRoadCompetitorResult value, $Res Function(_BurmaRoadCompetitorResult) _then) = __$BurmaRoadCompetitorResultCopyWithImpl;
+@override @useResult
+$Res call({
+ String competitorId, String competitorName, int finalScore, int hits, int roundsPlayed
+});
+
+
+
+
+}
+/// @nodoc
+class __$BurmaRoadCompetitorResultCopyWithImpl<$Res>
+    implements _$BurmaRoadCompetitorResultCopyWith<$Res> {
+  __$BurmaRoadCompetitorResultCopyWithImpl(this._self, this._then);
+
+  final _BurmaRoadCompetitorResult _self;
+  final $Res Function(_BurmaRoadCompetitorResult) _then;
+
+/// Create a copy of BurmaRoadCompetitorResult
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? competitorId = null,Object? competitorName = null,Object? finalScore = null,Object? hits = null,Object? roundsPlayed = null,}) {
+  return _then(_BurmaRoadCompetitorResult(
+competitorId: null == competitorId ? _self.competitorId : competitorId // ignore: cast_nullable_to_non_nullable
+as String,competitorName: null == competitorName ? _self.competitorName : competitorName // ignore: cast_nullable_to_non_nullable
+as String,finalScore: null == finalScore ? _self.finalScore : finalScore // ignore: cast_nullable_to_non_nullable
+as int,hits: null == hits ? _self.hits : hits // ignore: cast_nullable_to_non_nullable
 as int,roundsPlayed: null == roundsPlayed ? _self.roundsPlayed : roundsPlayed // ignore: cast_nullable_to_non_nullable
 as int,
   ));

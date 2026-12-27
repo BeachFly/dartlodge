@@ -6,7 +6,9 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +83,10 @@ Future<void> _pumpPage(
       ],
       child: MaterialApp(
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: kSupportedLocales,
         theme: AppTheme.light(),
         builder: (context, c) => MediaQuery(
@@ -310,8 +315,7 @@ void main() {
       expect(values[1].left, greaterThan(values[0].right));
     });
   });
-
-  group('AppHeader back button', () {
+group('AppHeader back button', () {
     for (final (locale, label) in const [
       (Locale('en'), 'Back'),
       (Locale('de'), 'Zurück'),
@@ -323,7 +327,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
             supportedLocales: kSupportedLocales,
             home: const Scaffold(body: AppHeader(showBack: true)),
           ),

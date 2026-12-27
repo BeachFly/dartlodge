@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Painted cricket mark glyph: 0 = dash (or ghost dot), 1 = slash, 2 = cross,
 /// 3+ = circled cross. Extracted from `CricketUnifiedTableWidget`'s private

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
@@ -13,6 +13,7 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     required this.score,
     required this.practiceAttempts,
     required this.practiceSuccesses,
+    this.targetLabelOverride,
     this.roundScore = 0,
     this.catch40DartsOnTarget = 0,
     this.catch40TargetRemaining = 0,
@@ -29,6 +30,8 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
   final int practiceAttempts;
   final int practiceSuccesses;
   final int roundScore;
+
+  final String? targetLabelOverride;
 
   /// Number of darts already thrown at the current Catch 40 target across
   /// both visits (0–6). Drives the "Visit 1/2" / "Visit 2/2" caption so the
@@ -59,6 +62,9 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     // need to check out — no mental arithmetic (#326). After a bust the
     // engine resets remaining to the round's starting target, so the
     // display naturally reflects the reset too.
+    if (targetLabelOverride != null && targetLabelOverride!.isNotEmpty) {
+      return targetLabelOverride!;
+    }
     if (gameType == GameType.catch40) return '$catch40TargetRemaining';
     final n = currentTarget;
     if (n == null) return '—';
@@ -71,16 +77,13 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
 
   String _secondaryMetric(AppLocalizations l10n) {
     return switch (gameType) {
-      GameType.aroundTheClock =>
-        // The big number above already IS the target — labelling this
-        // counter "Number" looked like a stale duplicate of the target.
-        // It's actually the round (full rotation of all competitors), so
-        // say that (#288).
-        l10n.gamePracticeRound(practiceRound),
-      GameType.bobs27 =>
-        l10n.gamePracticeScore(score),
+      GameType.aroundTheClock => l10n.gamePracticeRound(practiceRound),
+      GameType.bobs27 => l10n.gamePracticeScore(score),
       GameType.shanghai =>
         l10n.gameShanghaiProgress(score, practiceRound, totalRounds ?? 0),
+      GameType.burmaRoad => (totalRounds != null && totalRounds! > 0)
+          ? l10n.gameShanghaiProgress(score, practiceRound, totalRounds!)
+          : '${l10n.gamePracticeScore(score)} · ${l10n.gamePracticeRound(practiceRound)}',
       GameType.catch40 =>
         l10n.gameCatch40Progress(60 + practiceRound, _catch40Visit(), score),
       GameType.checkoutPractice => _checkoutDartsThrown(l10n),
@@ -115,8 +118,9 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     // the game, so it is read from the oche like the target — a headline in
     // the full-contrast foreground, not a grey caption. The other drills keep
     // the caption (round / progress counters).
-    final scoreIsPrimary =
-        gameType == GameType.bobs27 || gameType == GameType.shanghai;
+    final scoreIsPrimary = gameType == GameType.bobs27 ||
+        gameType == GameType.shanghai ||
+        gameType == GameType.burmaRoad;
     final secondaryColor = (gameType == GameType.bobs27 && score < 0)
         ? colorScheme.error
         : scoreIsPrimary

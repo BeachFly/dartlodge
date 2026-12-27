@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A horizontal run of small multiplier dots. Used to distinguish singles,
 /// doubles and triples on the scoring keypads: the full grid ([DartInputGridWidget])

@@ -5,7 +5,6 @@ import '../engines/base_game_engine.dart';
 import '../entities/game.dart';
 import '../entities/competitor.dart';
 import '../models/game_config.dart';
-
 part 'game_state.freezed.dart';
 part 'game_state.g.dart';
 
@@ -24,11 +23,6 @@ abstract class GameState with _$GameState {
     @Default(1) int legsToWin,
     @Default(0) int currentLegIndex,
     @Default(1) int currentRoundInLeg,
-    // Competitor index that threw first in the current leg. A round ends when
-    // the turn comes back to this competitor. Multi-leg X01/Cricket matches
-    // rotate it by leg index (see the engines' `_resetLeg`); the leg's first
-    // `TurnStarted` is authoritative, so streams recorded before the rotation
-    // replay with the starter they were actually played with.
     @Default(0) int legStarterIndex,
     int? x01TotalRounds,
     int? cricketTotalRounds,
@@ -44,31 +38,21 @@ abstract class GameState with _$GameState {
     @Default(0) int catch40TargetRemaining,
     @Default(0) int catch40DartsOnTarget,
     int? checkoutTargetSuccesses,
-    // Checkout-Practice target mode (#636): how each run's checkout target is
-    // chosen. Mirrors CheckoutPracticeGameConfig; read by the engine + stats
-    // via checkoutTargetForRun. Defaults reproduce the legacy fixed-170 drill.
     @Default('fixed') String checkoutTargetMode,
     @Default(170) int checkoutFixedTarget,
     @Default(40) int checkoutMinTarget,
     @Default(170) int checkoutMaxTarget,
     @Default(10) int checkoutProgressionStep,
     int? countUpTotalRounds,
+    @Default(<String>[]) List<String> burmaRoadTargets,
   }) = _GameState;
 
-  factory GameState.fromJson(Map<String, dynamic> json) => _$GameStateFromJson(json);
+  factory GameState.fromJson(Map<String, dynamic> json) =>
+      _$GameStateFromJson(json);
 
-  /// Creates an initial GameState from a Game and its competitors.
-  /// Used for state reconstruction from events.
-  ///
-  /// Configuration extraction uses `GameConfig.maybeMap(...)` (per CLAUDE.md
-  /// "Key Rules"); the `orElse` branch covers config variants without
-  /// game-specific state (Killer/Baseball/Golf/Scram/HalveIt/HighScore and
-  /// the Blind* set), all of which start scoreless with default flags.
   factory GameState.initial(Game game, List<Competitor> competitors) {
     final config = game.config;
 
-    // Bundle of per-config initial values. Every field has a safe default so
-    // the `orElse` branch (unhandled variants) doesn't have to repeat them.
     final init = config.maybeMap(
       x01: (c) => _GameStateInit(
         startingScore: c.startingScore,
@@ -96,13 +80,10 @@ abstract class GameState with _$GameState {
       ),
       catch40: (c) => const _GameStateInit(
         startingScore: 0,
-        catch40TargetRemaining: 61, // First target is 61
+        catch40TargetRemaining: 61,
       ),
       bobs27: (c) => const _GameStateInit(startingScore: 27),
       checkoutPractice: (c) => _GameStateInit(
-        // First run's target FROM which the player checks out (runIndex 0).
-        // Subsequent runs are resolved by the engine via checkoutTargetForRun
-        // off the run-start TurnStarted's `from_score` stamp (#636).
         startingScore: checkoutTargetForRun(
           mode: c.targetMode,
           fixedTarget: c.fixedTarget,
@@ -124,10 +105,20 @@ abstract class GameState with _$GameState {
         handicaps: c.handicaps,
         countUpTotalRounds: c.totalRounds,
       ),
+      burmaRoad: (c) => _GameStateInit(
+        startingScore: c.startingScore,
+        burmaRoadTargets: buildBurmaRoadTargets(
+          direction: c.direction,
+          numbers: c.numbers,
+          includeDoubles: c.includeDoubles,
+          includeTriples: c.includeTriples,
+          includeThreeInABed: c.includeThreeInABed,
+          includeBull: c.includeBull,
+        ),
+      ),
       orElse: () => const _GameStateInit(startingScore: 0),
     );
 
-    // Convert competitors to competitor states.
     final competitorStates = competitors.map((competitor) {
       final effectiveStart =
           init.startingScore + (init.handicaps[competitor.competitorId] ?? 0);
@@ -166,8 +157,6 @@ abstract class GameState with _$GameState {
       startingScore: init.startingScore,
       cricketScoring: init.cricketScoring,
       cricketTargetMode: init.cricketTargetMode,
-      // Issue #236: only `fixed` is populated; random/crazy seed targets via
-      // their respective events (CricketTargetsAssigned / CrazyTargetsRolled).
       cricketTargets: init.cricketTargetMode == 'fixed'
           ? const <int>[15, 16, 17, 18, 19, 20]
           : const <int>[],
@@ -183,13 +172,11 @@ abstract class GameState with _$GameState {
       checkoutMaxTarget: init.checkoutMaxTarget,
       checkoutProgressionStep: init.checkoutProgressionStep,
       countUpTotalRounds: init.countUpTotalRounds,
+      burmaRoadTargets: init.burmaRoadTargets,
     );
   }
 }
 
-/// Internal scratchpad collecting per-config initialisers for `GameState.initial`.
-/// Kept private to this file — it is purely a code-organisation aid and never
-/// crosses the file boundary.
 class _GameStateInit {
   final int startingScore;
   final String inStrategy;
@@ -209,6 +196,7 @@ class _GameStateInit {
   final int checkoutMaxTarget;
   final int checkoutProgressionStep;
   final int? countUpTotalRounds;
+  final List<String> burmaRoadTargets;
   final int? initialTarget;
   final Map<String, int> handicaps;
 
@@ -217,21 +205,22 @@ class _GameStateInit {
     this.inStrategy = 'straight',
     this.outStrategy = 'straight',
     this.legsToWin = 1,
-    this.x01TotalRounds,
-    this.cricketTotalRounds,
+    this.x01TotalRounds = null,
+    this.cricketTotalRounds = null,
     this.cricketScoring = 'standard',
     this.cricketTargetMode = 'fixed',
     this.aroundTheClockVariant = 'standard',
     this.shanghaiTotalRounds = 7,
     this.catch40TargetRemaining = 0,
-    this.checkoutTargetSuccesses,
+    this.checkoutTargetSuccesses = null,
     this.checkoutTargetMode = 'fixed',
     this.checkoutFixedTarget = 170,
     this.checkoutMinTarget = 40,
     this.checkoutMaxTarget = 170,
     this.checkoutProgressionStep = 10,
-    this.countUpTotalRounds,
-    this.initialTarget,
+    this.countUpTotalRounds = null,
+    this.burmaRoadTargets = const [],
+    this.initialTarget = null,
     this.handicaps = const {},
   });
 }
@@ -244,10 +233,10 @@ abstract class CompetitorState with _$CompetitorState {
     required List<String> playerIds,
     required int score,
     @Default(false) bool isComplete,
-    @Default([]) List<String> dartThrows, // Canonical segment strings
+    @Default([]) List<String> dartThrows,
     @Default(false) bool isIn,
     @Default(0) int legsWon,
-    int? turnStartScore, // Null means same as score
+    int? turnStartScore,
     @Default(<String, int>{}) Map<String, int> marksPerNumber,
     int? closeOrder,
     int? currentTarget,
@@ -257,5 +246,6 @@ abstract class CompetitorState with _$CompetitorState {
     @Default(0) int startingScore,
   }) = _CompetitorState;
 
-  factory CompetitorState.fromJson(Map<String, dynamic> json) => _$CompetitorStateFromJson(json);
+  factory CompetitorState.fromJson(Map<String, dynamic> json) =>
+      _$CompetitorStateFromJson(json);
 }

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The height the in-game camera region keeps when the game content above it
 /// needs the room (#801, down from #769's 260).

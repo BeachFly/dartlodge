@@ -6,6 +6,29 @@ part of 'game_result.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+BurmaRoadResult _$BurmaRoadResultFromJson(Map<String, dynamic> json) =>
+    BurmaRoadResult(
+      competitors: (json['competitors'] as List<dynamic>)
+          .map(
+            (e) =>
+                BurmaRoadCompetitorResult.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+      winnerCompetitorId: json['winnerCompetitorId'] as String?,
+      totalRounds: (json['totalRounds'] as num).toInt(),
+      endedEarly: json['endedEarly'] as bool? ?? false,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$BurmaRoadResultToJson(BurmaRoadResult instance) =>
+    <String, dynamic>{
+      'competitors': instance.competitors,
+      'winnerCompetitorId': instance.winnerCompetitorId,
+      'totalRounds': instance.totalRounds,
+      'endedEarly': instance.endedEarly,
+      'runtimeType': instance.$type,
+    };
+
 AroundTheClockResult _$AroundTheClockResultFromJson(
   Map<String, dynamic> json,
 ) => AroundTheClockResult(
@@ -157,5 +180,25 @@ Map<String, dynamic> _$ShanghaiCompetitorResultToJson(
   'totalScore': instance.totalScore,
   'shanghaiBonuses': instance.shanghaiBonuses,
   'bestRound': instance.bestRound,
+  'roundsPlayed': instance.roundsPlayed,
+};
+
+_BurmaRoadCompetitorResult _$BurmaRoadCompetitorResultFromJson(
+  Map<String, dynamic> json,
+) => _BurmaRoadCompetitorResult(
+  competitorId: json['competitorId'] as String,
+  competitorName: json['competitorName'] as String,
+  finalScore: (json['finalScore'] as num).toInt(),
+  hits: (json['hits'] as num).toInt(),
+  roundsPlayed: (json['roundsPlayed'] as num).toInt(),
+);
+
+Map<String, dynamic> _$BurmaRoadCompetitorResultToJson(
+  _BurmaRoadCompetitorResult instance,
+) => <String, dynamic>{
+  'competitorId': instance.competitorId,
+  'competitorName': instance.competitorName,
+  'finalScore': instance.finalScore,
+  'hits': instance.hits,
   'roundsPlayed': instance.roundsPlayed,
 };

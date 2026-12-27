@@ -8,6 +8,7 @@ import 'stateless_catch_40_engine.dart';
 import 'stateless_checkout_practice_engine.dart';
 import 'stateless_count_up_engine.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
+import 'burma_road_engine.dart';
 
 /// Game Engine Factory
 /// Responsible for creating the appropriate game engine based on game type
@@ -17,6 +18,8 @@ class GameEngineFactory {
     switch (gameType) {
       case GameType.x01:
         return StatelessX01Engine();
+      case GameType.burmaRoad:
+        return const BurmaRoadEngine();
       case GameType.cricket:
         return StatelessCricketEngine();
       case GameType.aroundTheClock:

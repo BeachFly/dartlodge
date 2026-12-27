@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/utils/checkout_target.dart';
@@ -22,6 +22,7 @@ class PracticeSummaryWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (result) {
+      BurmaRoadResult() => _BurmaRoadSummary(result: result as BurmaRoadResult),
       AroundTheClockResult() => _AtcSummary(result: result as AroundTheClockResult),
       Catch40Result(
         :final competitorName,
@@ -296,6 +297,94 @@ class _AtcSummary extends StatelessWidget {
             row(l10n.summaryDarts, (c) => '${c.totalDarts}'),
             row(l10n.summaryLastTargetHit, (c) => '${c.lastTargetHit}'),
             row(l10n.summaryFinished, (c) => c.finished ? l10n.commonYes : '—'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _BurmaRoadSummary extends StatelessWidget {
+  const _BurmaRoadSummary({required this.result});
+
+  final BurmaRoadResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final competitors = result.competitors;
+    final winnerId = result.winnerCompetitorId;
+    final winner = winnerId == null
+        ? null
+        : competitors
+            .where((c) => c.competitorId == winnerId)
+            .firstOrNull;
+    final isSolo = competitors.length == 1;
+    final lead = winner ?? (competitors.isNotEmpty ? competitors.first : null);
+
+    if (lead == null) return const SizedBox.shrink();
+
+    final endedEarly = result.endedEarly;
+    final totalHitsAllCompetitors =
+        competitors.fold<int>(0, (sum, c) => sum + c.hits);
+    final noHeadliner =
+        endedEarly && (!isSolo || totalHitsAllCompetitors == 0);
+
+    final hero = PostGameHeroCard(
+      badge: endedEarly ? l10n.summaryEndedEarly.toUpperCase() : null,
+      headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
+      subline: 'Burma Road',
+      muted: endedEarly,
+      sideStats: noHeadliner
+          ? const <PostGameHeroStat>[]
+          : [
+              PostGameHeroStat(
+                label: l10n.summaryFinalScore.toUpperCase(),
+                value: '${lead.finalScore}',
+                emphasize: !endedEarly,
+                danger: lead.finalScore < 0,
+              ),
+              PostGameHeroStat(
+                label: l10n.summaryRound.toUpperCase(),
+                value: '${lead.roundsPlayed} / ${result.totalRounds}',
+              ),
+            ],
+    );
+
+    if (isSolo) return hero;
+
+    final columns = [
+      for (final c in competitors)
+        PostGameBreakdownColumn(
+          name: c.competitorName,
+          subtitle:
+              c.competitorId == winnerId ? l10n.summaryWinner.toUpperCase() : null,
+          emphasize: c.competitorId == winnerId,
+        ),
+    ];
+
+    PostGameBreakdownRow row(
+      String category,
+      String Function(BurmaRoadCompetitorResult) cell,
+    ) {
+      return PostGameBreakdownRow(
+        category: category,
+        values: [for (final c in competitors) cell(c)],
+        highlights: [for (final c in competitors) c.competitorId == winnerId],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        hero,
+        const SizedBox(height: 16),
+        PostGameStatsBreakdown(
+          columns: columns,
+          rows: [
+            row(l10n.summaryFinalScore, (c) => '${c.finalScore}'),
+            row(l10n.summaryTargets, (c) => '${c.hits}'),
+            row(l10n.summaryRound, (c) => '${c.roundsPlayed} / ${result.totalRounds}'),
           ],
         ),
       ],

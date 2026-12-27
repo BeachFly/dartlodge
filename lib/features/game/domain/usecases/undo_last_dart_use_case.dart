@@ -29,6 +29,7 @@ const _roundAdvancesOnTurnEnded = {
   GameType.shanghai,
   GameType.catch40,
   GameType.aroundTheClock,
+  GameType.burmaRoad,
 };
 
 class UndoLastDartUseCase {
@@ -283,6 +284,7 @@ class UndoLastDartUseCase {
       checkoutMaxTarget: source.checkoutMaxTarget,
       checkoutProgressionStep: source.checkoutProgressionStep,
       countUpTotalRounds: source.countUpTotalRounds,
+      burmaRoadTargets: source.burmaRoadTargets,
     );
   }
 }

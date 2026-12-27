@@ -34,6 +34,37 @@ Map<String, dynamic> _$X01GameConfigToJson(X01GameConfig instance) =>
       'runtimeType': instance.$type,
     };
 
+BurmaRoadGameConfig _$BurmaRoadGameConfigFromJson(Map<String, dynamic> json) =>
+    BurmaRoadGameConfig(
+      direction: json['direction'] as String? ?? 'topDown',
+      numbers:
+          (json['numbers'] as List<dynamic>?)
+              ?.map((e) => (e as num).toInt())
+              .toList() ??
+          const <int>[12, 13, 14, 15, 16, 17, 18, 19, 20],
+      includeDoubles: json['includeDoubles'] as bool? ?? true,
+      includeTriples: json['includeTriples'] as bool? ?? true,
+      includeThreeInABed: json['includeThreeInABed'] as bool? ?? false,
+      includeBull: json['includeBull'] as bool? ?? true,
+      startingScore: (json['startingScore'] as num?)?.toInt() ?? 40,
+      startingPlayerId: json['startingPlayerId'] as String? ?? null,
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$BurmaRoadGameConfigToJson(
+  BurmaRoadGameConfig instance,
+) => <String, dynamic>{
+  'direction': instance.direction,
+  'numbers': instance.numbers,
+  'includeDoubles': instance.includeDoubles,
+  'includeTriples': instance.includeTriples,
+  'includeThreeInABed': instance.includeThreeInABed,
+  'includeBull': instance.includeBull,
+  'startingScore': instance.startingScore,
+  'startingPlayerId': instance.startingPlayerId,
+  'runtimeType': instance.$type,
+};
+
 CricketGameConfig _$CricketGameConfigFromJson(
   Map<String, dynamic> json,
 ) => CricketGameConfig(

@@ -20,6 +20,10 @@ GameConfig _$GameConfigFromJson(
           return X01GameConfig.fromJson(
             json
           );
+                case 'burmaRoad':
+          return BurmaRoadGameConfig.fromJson(
+            json
+          );
                 case 'cricket':
           return CricketGameConfig.fromJson(
             json
@@ -142,11 +146,12 @@ extension GameConfigPatterns on GameConfig {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( X01GameConfig value)?  x01,TResult Function( CricketGameConfig value)?  cricket,TResult Function( AroundTheClockGameConfig value)?  aroundTheClock,TResult Function( ShanghaiGameConfig value)?  shanghai,TResult Function( Catch40GameConfig value)?  catch40,TResult Function( Bobs27GameConfig value)?  bobs27,TResult Function( CheckoutPracticeGameConfig value)?  checkoutPractice,TResult Function( CountUpGameConfig value)?  countUp,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( X01GameConfig value)?  x01,TResult Function( BurmaRoadGameConfig value)?  burmaRoad,TResult Function( CricketGameConfig value)?  cricket,TResult Function( AroundTheClockGameConfig value)?  aroundTheClock,TResult Function( ShanghaiGameConfig value)?  shanghai,TResult Function( Catch40GameConfig value)?  catch40,TResult Function( Bobs27GameConfig value)?  bobs27,TResult Function( CheckoutPracticeGameConfig value)?  checkoutPractice,TResult Function( CountUpGameConfig value)?  countUp,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case X01GameConfig() when x01 != null:
-return x01(_that);case CricketGameConfig() when cricket != null:
+return x01(_that);case BurmaRoadGameConfig() when burmaRoad != null:
+return burmaRoad(_that);case CricketGameConfig() when cricket != null:
 return cricket(_that);case AroundTheClockGameConfig() when aroundTheClock != null:
 return aroundTheClock(_that);case ShanghaiGameConfig() when shanghai != null:
 return shanghai(_that);case Catch40GameConfig() when catch40 != null:
@@ -171,11 +176,12 @@ return countUp(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( X01GameConfig value)  x01,required TResult Function( CricketGameConfig value)  cricket,required TResult Function( AroundTheClockGameConfig value)  aroundTheClock,required TResult Function( ShanghaiGameConfig value)  shanghai,required TResult Function( Catch40GameConfig value)  catch40,required TResult Function( Bobs27GameConfig value)  bobs27,required TResult Function( CheckoutPracticeGameConfig value)  checkoutPractice,required TResult Function( CountUpGameConfig value)  countUp,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( X01GameConfig value)  x01,required TResult Function( BurmaRoadGameConfig value)  burmaRoad,required TResult Function( CricketGameConfig value)  cricket,required TResult Function( AroundTheClockGameConfig value)  aroundTheClock,required TResult Function( ShanghaiGameConfig value)  shanghai,required TResult Function( Catch40GameConfig value)  catch40,required TResult Function( Bobs27GameConfig value)  bobs27,required TResult Function( CheckoutPracticeGameConfig value)  checkoutPractice,required TResult Function( CountUpGameConfig value)  countUp,}){
 final _that = this;
 switch (_that) {
 case X01GameConfig():
-return x01(_that);case CricketGameConfig():
+return x01(_that);case BurmaRoadGameConfig():
+return burmaRoad(_that);case CricketGameConfig():
 return cricket(_that);case AroundTheClockGameConfig():
 return aroundTheClock(_that);case ShanghaiGameConfig():
 return shanghai(_that);case Catch40GameConfig():
@@ -199,11 +205,12 @@ return countUp(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( X01GameConfig value)?  x01,TResult? Function( CricketGameConfig value)?  cricket,TResult? Function( AroundTheClockGameConfig value)?  aroundTheClock,TResult? Function( ShanghaiGameConfig value)?  shanghai,TResult? Function( Catch40GameConfig value)?  catch40,TResult? Function( Bobs27GameConfig value)?  bobs27,TResult? Function( CheckoutPracticeGameConfig value)?  checkoutPractice,TResult? Function( CountUpGameConfig value)?  countUp,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( X01GameConfig value)?  x01,TResult? Function( BurmaRoadGameConfig value)?  burmaRoad,TResult? Function( CricketGameConfig value)?  cricket,TResult? Function( AroundTheClockGameConfig value)?  aroundTheClock,TResult? Function( ShanghaiGameConfig value)?  shanghai,TResult? Function( Catch40GameConfig value)?  catch40,TResult? Function( Bobs27GameConfig value)?  bobs27,TResult? Function( CheckoutPracticeGameConfig value)?  checkoutPractice,TResult? Function( CountUpGameConfig value)?  countUp,}){
 final _that = this;
 switch (_that) {
 case X01GameConfig() when x01 != null:
-return x01(_that);case CricketGameConfig() when cricket != null:
+return x01(_that);case BurmaRoadGameConfig() when burmaRoad != null:
+return burmaRoad(_that);case CricketGameConfig() when cricket != null:
 return cricket(_that);case AroundTheClockGameConfig() when aroundTheClock != null:
 return aroundTheClock(_that);case ShanghaiGameConfig() when shanghai != null:
 return shanghai(_that);case Catch40GameConfig() when catch40 != null:
@@ -227,10 +234,11 @@ return countUp(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)?  x01,TResult Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)?  cricket,TResult Function( String variant,  String? startingPlayerId)?  aroundTheClock,TResult Function( int totalRounds,  String? startingPlayerId)?  shanghai,TResult Function( String? startingPlayerId)?  catch40,TResult Function( String? startingPlayerId)?  bobs27,TResult Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)?  checkoutPractice,TResult Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)?  countUp,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)?  x01,TResult Function( String direction,  List<int> numbers,  bool includeDoubles,  bool includeTriples,  bool includeThreeInABed,  bool includeBull,  int startingScore,  String? startingPlayerId)?  burmaRoad,TResult Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)?  cricket,TResult Function( String variant,  String? startingPlayerId)?  aroundTheClock,TResult Function( int totalRounds,  String? startingPlayerId)?  shanghai,TResult Function( String? startingPlayerId)?  catch40,TResult Function( String? startingPlayerId)?  bobs27,TResult Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)?  checkoutPractice,TResult Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)?  countUp,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case X01GameConfig() when x01 != null:
-return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case CricketGameConfig() when cricket != null:
+return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case BurmaRoadGameConfig() when burmaRoad != null:
+return burmaRoad(_that.direction,_that.numbers,_that.includeDoubles,_that.includeTriples,_that.includeThreeInABed,_that.includeBull,_that.startingScore,_that.startingPlayerId);case CricketGameConfig() when cricket != null:
 return cricket(_that.scoring,_that.targetMode,_that.numbers,_that.legsToWin,_that.totalRounds,_that.startingPlayerId);case AroundTheClockGameConfig() when aroundTheClock != null:
 return aroundTheClock(_that.variant,_that.startingPlayerId);case ShanghaiGameConfig() when shanghai != null:
 return shanghai(_that.totalRounds,_that.startingPlayerId);case Catch40GameConfig() when catch40 != null:
@@ -255,10 +263,11 @@ return countUp(_that.totalRounds,_that.handicaps,_that.startingPlayerId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)  x01,required TResult Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)  cricket,required TResult Function( String variant,  String? startingPlayerId)  aroundTheClock,required TResult Function( int totalRounds,  String? startingPlayerId)  shanghai,required TResult Function( String? startingPlayerId)  catch40,required TResult Function( String? startingPlayerId)  bobs27,required TResult Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)  checkoutPractice,required TResult Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)  countUp,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)  x01,required TResult Function( String direction,  List<int> numbers,  bool includeDoubles,  bool includeTriples,  bool includeThreeInABed,  bool includeBull,  int startingScore,  String? startingPlayerId)  burmaRoad,required TResult Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)  cricket,required TResult Function( String variant,  String? startingPlayerId)  aroundTheClock,required TResult Function( int totalRounds,  String? startingPlayerId)  shanghai,required TResult Function( String? startingPlayerId)  catch40,required TResult Function( String? startingPlayerId)  bobs27,required TResult Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)  checkoutPractice,required TResult Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)  countUp,}) {final _that = this;
 switch (_that) {
 case X01GameConfig():
-return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case CricketGameConfig():
+return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case BurmaRoadGameConfig():
+return burmaRoad(_that.direction,_that.numbers,_that.includeDoubles,_that.includeTriples,_that.includeThreeInABed,_that.includeBull,_that.startingScore,_that.startingPlayerId);case CricketGameConfig():
 return cricket(_that.scoring,_that.targetMode,_that.numbers,_that.legsToWin,_that.totalRounds,_that.startingPlayerId);case AroundTheClockGameConfig():
 return aroundTheClock(_that.variant,_that.startingPlayerId);case ShanghaiGameConfig():
 return shanghai(_that.totalRounds,_that.startingPlayerId);case Catch40GameConfig():
@@ -282,10 +291,11 @@ return countUp(_that.totalRounds,_that.handicaps,_that.startingPlayerId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)?  x01,TResult? Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)?  cricket,TResult? Function( String variant,  String? startingPlayerId)?  aroundTheClock,TResult? Function( int totalRounds,  String? startingPlayerId)?  shanghai,TResult? Function( String? startingPlayerId)?  catch40,TResult? Function( String? startingPlayerId)?  bobs27,TResult? Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)?  checkoutPractice,TResult? Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)?  countUp,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int startingScore,  String inStrategy,  String outStrategy,  int legsToWin,  int? totalRounds,  String? startingPlayerId,  Map<String, int> handicaps)?  x01,TResult? Function( String direction,  List<int> numbers,  bool includeDoubles,  bool includeTriples,  bool includeThreeInABed,  bool includeBull,  int startingScore,  String? startingPlayerId)?  burmaRoad,TResult? Function(@JsonKey(readValue: _readCricketScoring)  String scoring, @JsonKey(readValue: _readCricketTargetMode)  String targetMode,  List<String> numbers,  int legsToWin,  int? totalRounds,  String? startingPlayerId)?  cricket,TResult? Function( String variant,  String? startingPlayerId)?  aroundTheClock,TResult? Function( int totalRounds,  String? startingPlayerId)?  shanghai,TResult? Function( String? startingPlayerId)?  catch40,TResult? Function( String? startingPlayerId)?  bobs27,TResult? Function( String? startingPlayerId,  bool randomOrder,  int? targetSuccesses, @JsonKey(readValue: _readCheckoutTargetMode)  String targetMode,  int fixedTarget,  int minTarget,  int maxTarget,  int progressionStep)?  checkoutPractice,TResult? Function( int totalRounds,  Map<String, int> handicaps,  String? startingPlayerId)?  countUp,}) {final _that = this;
 switch (_that) {
 case X01GameConfig() when x01 != null:
-return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case CricketGameConfig() when cricket != null:
+return x01(_that.startingScore,_that.inStrategy,_that.outStrategy,_that.legsToWin,_that.totalRounds,_that.startingPlayerId,_that.handicaps);case BurmaRoadGameConfig() when burmaRoad != null:
+return burmaRoad(_that.direction,_that.numbers,_that.includeDoubles,_that.includeTriples,_that.includeThreeInABed,_that.includeBull,_that.startingScore,_that.startingPlayerId);case CricketGameConfig() when cricket != null:
 return cricket(_that.scoring,_that.targetMode,_that.numbers,_that.legsToWin,_that.totalRounds,_that.startingPlayerId);case AroundTheClockGameConfig() when aroundTheClock != null:
 return aroundTheClock(_that.variant,_that.startingPlayerId);case ShanghaiGameConfig() when shanghai != null:
 return shanghai(_that.totalRounds,_that.startingPlayerId);case Catch40GameConfig() when catch40 != null:
@@ -387,6 +397,101 @@ as int,totalRounds: freezed == totalRounds ? _self.totalRounds : totalRounds // 
 as int?,startingPlayerId: freezed == startingPlayerId ? _self.startingPlayerId : startingPlayerId // ignore: cast_nullable_to_non_nullable
 as String?,handicaps: null == handicaps ? _self._handicaps : handicaps // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class BurmaRoadGameConfig implements GameConfig {
+  const BurmaRoadGameConfig({this.direction = 'topDown',  List<int> numbers = const <int>[12, 13, 14, 15, 16, 17, 18, 19, 20], this.includeDoubles = true, this.includeTriples = true, this.includeThreeInABed = false, this.includeBull = true, this.startingScore = 40, this.startingPlayerId = null,  String? $type}): _numbers = numbers,$type = $type ?? 'burmaRoad';
+  factory BurmaRoadGameConfig.fromJson(Map<String, dynamic> json) => _$BurmaRoadGameConfigFromJson(json);
+
+@JsonKey() final  String direction;
+ final  List<int> _numbers;
+@JsonKey() List<int> get numbers {
+  if (_numbers is EqualUnmodifiableListView) return _numbers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_numbers);
+}
+
+@JsonKey() final  bool includeDoubles;
+@JsonKey() final  bool includeTriples;
+@JsonKey() final  bool includeThreeInABed;
+@JsonKey() final  bool includeBull;
+@JsonKey() final  int startingScore;
+@override@JsonKey() final  String? startingPlayerId;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
+
+
+/// Create a copy of GameConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BurmaRoadGameConfigCopyWith<BurmaRoadGameConfig> get copyWith => _$BurmaRoadGameConfigCopyWithImpl<BurmaRoadGameConfig>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$BurmaRoadGameConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BurmaRoadGameConfig&&(identical(other.direction, direction) || other.direction == direction)&&const DeepCollectionEquality().equals(other.numbers, _numbers)&&(identical(other.includeDoubles, includeDoubles) || other.includeDoubles == includeDoubles)&&(identical(other.includeTriples, includeTriples) || other.includeTriples == includeTriples)&&(identical(other.includeThreeInABed, includeThreeInABed) || other.includeThreeInABed == includeThreeInABed)&&(identical(other.includeBull, includeBull) || other.includeBull == includeBull)&&(identical(other.startingScore, startingScore) || other.startingScore == startingScore)&&(identical(other.startingPlayerId, startingPlayerId) || other.startingPlayerId == startingPlayerId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,direction,const DeepCollectionEquality().hash(_numbers),includeDoubles,includeTriples,includeThreeInABed,includeBull,startingScore,startingPlayerId);
+}
+
+@override
+String toString() {
+    return 'GameConfig.burmaRoad(direction: $direction, numbers: $numbers, includeDoubles: $includeDoubles, includeTriples: $includeTriples, includeThreeInABed: $includeThreeInABed, includeBull: $includeBull, startingScore: $startingScore, startingPlayerId: $startingPlayerId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BurmaRoadGameConfigCopyWith<$Res> implements $GameConfigCopyWith<$Res> {
+  factory $BurmaRoadGameConfigCopyWith(BurmaRoadGameConfig value, $Res Function(BurmaRoadGameConfig) _then) = _$BurmaRoadGameConfigCopyWithImpl;
+@override @useResult
+$Res call({
+ String direction, List<int> numbers, bool includeDoubles, bool includeTriples, bool includeThreeInABed, bool includeBull, int startingScore, String? startingPlayerId
+});
+
+
+
+
+}
+/// @nodoc
+class _$BurmaRoadGameConfigCopyWithImpl<$Res>
+    implements $BurmaRoadGameConfigCopyWith<$Res> {
+  _$BurmaRoadGameConfigCopyWithImpl(this._self, this._then);
+
+  final BurmaRoadGameConfig _self;
+  final $Res Function(BurmaRoadGameConfig) _then;
+
+/// Create a copy of GameConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? direction = null,Object? numbers = null,Object? includeDoubles = null,Object? includeTriples = null,Object? includeThreeInABed = null,Object? includeBull = null,Object? startingScore = null,Object? startingPlayerId = freezed,}) {
+  return _then(BurmaRoadGameConfig(
+direction: null == direction ? _self.direction : direction // ignore: cast_nullable_to_non_nullable
+as String,numbers: null == numbers ? _self._numbers : numbers // ignore: cast_nullable_to_non_nullable
+as List<int>,includeDoubles: null == includeDoubles ? _self.includeDoubles : includeDoubles // ignore: cast_nullable_to_non_nullable
+as bool,includeTriples: null == includeTriples ? _self.includeTriples : includeTriples // ignore: cast_nullable_to_non_nullable
+as bool,includeThreeInABed: null == includeThreeInABed ? _self.includeThreeInABed : includeThreeInABed // ignore: cast_nullable_to_non_nullable
+as bool,includeBull: null == includeBull ? _self.includeBull : includeBull // ignore: cast_nullable_to_non_nullable
+as bool,startingScore: null == startingScore ? _self.startingScore : startingScore // ignore: cast_nullable_to_non_nullable
+as int,startingPlayerId: freezed == startingPlayerId ? _self.startingPlayerId : startingPlayerId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

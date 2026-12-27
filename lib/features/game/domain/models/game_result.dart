@@ -25,6 +25,13 @@ part 'game_result.g.dart';
 
 @freezed
 sealed class GameResult with _$GameResult {
+  const factory GameResult.burmaRoad({
+    required List<BurmaRoadCompetitorResult> competitors,
+    required String? winnerCompetitorId,
+    required int totalRounds,
+    @Default(false) bool endedEarly,
+  }) = BurmaRoadResult;
+
   const factory GameResult.aroundTheClock({
     required List<AtcCompetitorResult> competitors,
     required String? winnerCompetitorId,
@@ -87,6 +94,7 @@ sealed class GameResult with _$GameResult {
     @Default(false) bool endedEarly,
   }) = ShanghaiResult;
 
+
   factory GameResult.fromJson(Map<String, dynamic> json) =>
       _$GameResultFromJson(json);
 }
@@ -133,4 +141,18 @@ sealed class ShanghaiCompetitorResult with _$ShanghaiCompetitorResult {
 
   factory ShanghaiCompetitorResult.fromJson(Map<String, dynamic> json) =>
       _$ShanghaiCompetitorResultFromJson(json);
+}
+
+@freezed
+sealed class BurmaRoadCompetitorResult with _$BurmaRoadCompetitorResult {
+  const factory BurmaRoadCompetitorResult({
+    required String competitorId,
+    required String competitorName,
+    required int finalScore,
+    required int hits,
+    required int roundsPlayed,
+  }) = _BurmaRoadCompetitorResult;
+
+  factory BurmaRoadCompetitorResult.fromJson(Map<String, dynamic> json) =>
+      _$BurmaRoadCompetitorResultFromJson(json);
 }

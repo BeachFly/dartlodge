@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -258,38 +258,12 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
             ? <String>[]
             : allDarts.sublist(allDarts.length - gs.dartsThrownInTurn);
         final isAtc = gs.gameType == GameType.aroundTheClock;
+        final doublesOnly = isAtc && gs.aroundTheClockVariant == 'doublesOnly';
         final isBobs27 = gs.gameType == GameType.bobs27;
         final isCatch40 = gs.gameType == GameType.catch40;
         final isShanghai = gs.gameType == GameType.shanghai;
         final isCheckout = gs.gameType == GameType.checkoutPractice;
-        final doublesOnly = isAtc && gs.aroundTheClockVariant == 'doublesOnly';
-        // Bob's 27 bumps `practiceRound` on the 3rd-dart scoring path inside
-        // the engine, but the next TurnStarted (which resets the input grid)
-        // only fires when the user taps NEXT ROUND. Between those two
-        // moments the input grid is disabled (`dartsThrownInTurn == 3`) yet
-        // the engine state already shows round N+1 — so we'd display the
-        // *next* round's target / counter against a locked grid, making the
-        // user think their input was silently swallowed (#258). Decrement
-        // the displayed round during that gap so the UI stays on the
-        // just-played round until the user explicitly advances.
-        //
-        // Checkout Practice doesn't track attempts in `practiceRound` (the
-        // engine never bumps it — and Checkout Practice is NOT in the undo
-        // use case's `_roundAdvancesOnTurnEnded` set, so its undo replay still
-        // skips TurnEnded and would de-sync a `practiceRound`-derived counter),
-        // so we derive the attempt number purely from `dartThrows.length` +
-        // `dartsThrownInTurn`: every completed attempt fills 3 slots (the
-        // engine pads bust/checkout dart sets to 3), and we step to the next
-        // attempt only after the user taps NEXT ROUND
-        // (`dartsThrownInTurn == 0` with `len > 0`) (#261).
-        // The round-based engines (Shanghai, Catch 40, Count Up, Around the
-        // Clock) advance round state inside `_applyTurnEnded` and don't need
-        // this display adjustment: undo now replays their non-superseded
-        // TurnEnded events, so `practiceRound`/`currentRoundInLeg` stays
-        // authoritative across an undo (#656). Do not re-introduce a
-        // skip-all-TurnEnded undo replay for those engines (see
-        // `_roundAdvancesOnTurnEnded` in undo_last_dart_use_case.dart).
-        final int displayedRound;
+   final int displayedRound;
         if (isBobs27 && gs.dartsThrownInTurn >= 3) {
           displayedRound = competitor.practiceRound - 1;
         } else if (isCheckout) {
@@ -298,19 +272,13 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
             displayedRound = 1;
           } else {
             final completedAttempts = (dartsCount / 3).ceil();
-            // Bump only when the previous attempt has been formally ended
-            // via NEXT ROUND (dartsThrownInTurn back to 0 with darts on
-            // record); otherwise we're still mid-attempt.
             displayedRound =
                 completedAttempts + (gs.dartsThrownInTurn == 0 ? 1 : 0);
           }
         } else {
           displayedRound = competitor.practiceRound;
         }
-        // Bob's 27: rounds 1–20 target the double of the round number; round 21
-        // is the Double-Bull finale, whose board segment is 25 (#588). The
-        // displayed round counter stays 1–21; only the *target segment* maps to
-        // 25 so the input bar offers "Double Bull" and the label reads DB.
+
         final effectiveTarget = isBobs27
             ? (displayedRound > 20 ? 25 : displayedRound)
             : isShanghai
@@ -318,6 +286,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
             : isCheckout
             ? competitor.score
             : competitor.currentTarget;
+
         final roundScore = isCatch40
             ? _computeRoundScore(competitor.dartThrows, gs.dartsThrownInTurn)
             : 0;
@@ -374,7 +343,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
 
         return PopScope(
           canPop: false,
-          onPopInvokedWithResult: (_, __) => _confirmBack(context),
+          onPopInvokedWithResult: (_, _) => _confirmBack(context),
           child: Scaffold(
             body: SafeArea(
               bottom: false,
@@ -790,6 +759,8 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     GameType.shanghai => gs.shanghaiTotalRounds,
     GameType.catch40 => 40,
     GameType.checkoutPractice => gs.checkoutTargetSuccesses,
+    GameType.burmaRoad =>
+      gs.burmaRoadTargets.isEmpty ? null : gs.burmaRoadTargets.length,
     _ => null,
   };
 

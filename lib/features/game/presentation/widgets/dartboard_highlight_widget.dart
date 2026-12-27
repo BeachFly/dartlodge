@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Clockwise segment order starting from 20 at the top.
 const List<int> kDartboardClockOrder = [

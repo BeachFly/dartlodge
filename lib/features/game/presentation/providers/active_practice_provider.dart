@@ -94,6 +94,9 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
         GameType.checkoutPractice => ref
             .read(processCheckoutPracticeDartUseCaseProvider)
             .execute(gs, dart, inputMethod: inputMethod),
+        GameType.burmaRoad => ref
+            .read(processBurmaRoadDartUseCaseProvider)
+            .execute(gs, dart, inputMethod: inputMethod),
         _ => throw UnsupportedError(
             'Unsupported practice game type: ${gs.gameType}'),
       };
@@ -207,6 +210,8 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
           ref.read(undoPracticeCatch40LastDartUseCaseProvider).execute(gs),
         GameType.checkoutPractice =>
           ref.read(undoPracticeCheckoutPracticeLastDartUseCaseProvider).execute(gs),
+        GameType.burmaRoad =>
+          ref.read(undoPracticeBurmaRoadLastDartUseCaseProvider).execute(gs),
         _ => throw UnsupportedError(
             'Unsupported practice game type: ${gs.gameType}'),
       };
@@ -245,6 +250,8 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
         GameType.catch40 => ref.read(correctCatch40DartUseCaseProvider),
         GameType.checkoutPractice =>
           ref.read(correctCheckoutPracticeDartUseCaseProvider),
+        GameType.burmaRoad =>
+          ref.read(correctBurmaRoadDartUseCaseProvider),
         _ => throw UnsupportedError(
             'Unsupported practice game type: ${gs.gameType}'),
       };
@@ -481,6 +488,7 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
     GameType.bobs27 => ref.read(bobs27EngineProvider),
     GameType.shanghai => ref.read(shanghaiEngineProvider),
     GameType.catch40 => ref.read(catch40EngineProvider),
+    GameType.burmaRoad => ref.read(burmaRoadEngineProvider),
     GameType.checkoutPractice => ref.read(checkoutPracticeEngineProvider),
     _ => throw UnsupportedError('Unsupported practice game type: $type'),
   };
@@ -501,6 +509,7 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
       return gs;
     }
     var current = gs;
+
     while (current.dartsThrownInTurn < 3 && !current.isComplete) {
       final competitor = current.competitors[current.currentTurnIndex];
       final dart = DartThrow(
@@ -526,6 +535,8 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
           ref.read(processCatch40DartUseCaseProvider).execute(current, dart),
         GameType.checkoutPractice =>
           ref.read(processCheckoutPracticeDartUseCaseProvider).execute(current, dart),
+        GameType.burmaRoad =>
+          ref.read(processBurmaRoadDartUseCaseProvider).execute(current, dart),
         _ => throw UnsupportedError(
             'Unsupported practice game type: ${current.gameType}'),
       };

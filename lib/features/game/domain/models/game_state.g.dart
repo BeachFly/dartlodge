@@ -54,6 +54,11 @@ _GameState _$GameStateFromJson(Map<String, dynamic> json) => _GameState(
   checkoutProgressionStep:
       (json['checkoutProgressionStep'] as num?)?.toInt() ?? 10,
   countUpTotalRounds: (json['countUpTotalRounds'] as num?)?.toInt(),
+  burmaRoadTargets:
+      (json['burmaRoadTargets'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
 );
 
 Map<String, dynamic> _$GameStateToJson(_GameState instance) =>
@@ -91,6 +96,7 @@ Map<String, dynamic> _$GameStateToJson(_GameState instance) =>
       'checkoutMaxTarget': instance.checkoutMaxTarget,
       'checkoutProgressionStep': instance.checkoutProgressionStep,
       'countUpTotalRounds': instance.countUpTotalRounds,
+      'burmaRoadTargets': instance.burmaRoadTargets,
     };
 
 const _$GameTypeEnumMap = {
@@ -102,6 +108,7 @@ const _$GameTypeEnumMap = {
   GameType.bobs27: 'bobs27',
   GameType.checkoutPractice: 'checkoutPractice',
   GameType.countUp: 'countUp',
+  GameType.burmaRoad: 'burmaRoad',
 };
 
 const _$GameEngineStatusEnumMap = {

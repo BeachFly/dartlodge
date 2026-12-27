@@ -35,6 +35,8 @@ import '../repositories/game_repository.dart';
 import '../../../../core/utils/checkout_table.dart';
 import '../../../../core/utils/constants.dart';
 
+import '../engines/burma_road_engine.dart';
+
 class GetGameResultUseCase {
   final GameRepository _gameRepo;
   final GameEventRepository _eventRepo;
@@ -43,6 +45,7 @@ class GetGameResultUseCase {
   final StatelessBobs27Engine _bobs27Engine;
   final StatelessShanghaiEngine _shanghaiEngine;
   final StatelessCheckoutPracticeEngine _checkoutPracticeEngine;
+  final BurmaRoadEngine _burmaRoadEngine;
 
   GetGameResultUseCase(
     this._gameRepo,
@@ -52,6 +55,7 @@ class GetGameResultUseCase {
     this._bobs27Engine,
     this._shanghaiEngine,
     this._checkoutPracticeEngine,
+    this._burmaRoadEngine,
   );
 
   /// Returns the post-game `GameResult` for [gameId], or `null` when the game
@@ -108,6 +112,17 @@ class GetGameResultUseCase {
           // result off the success count.
           endedEarly: game.gameType != GameType.checkoutPractice &&
               _endedEarly(initial, events, engine),
+        ),
+        GameType.burmaRoad => GameResult.burmaRoad(
+          competitors: _buildBurmaRoadCompetitors(
+            finalState: finalState,
+            events: events,
+          ),
+          winnerCompetitorId: finalState.winnerCompetitorId,
+          totalRounds: finalState.burmaRoadTargets.isEmpty
+              ? 1
+              : finalState.burmaRoadTargets.length,
+          endedEarly: _endedEarly(initial, events, engine),
         ),
       _ => null,
     };
@@ -292,12 +307,42 @@ class GetGameResultUseCase {
     return results;
   }
 
+  List<BurmaRoadCompetitorResult> _buildBurmaRoadCompetitors({
+    required GameState finalState,
+    required List<GameEvent> events,
+  }) {
+    final totalRounds = finalState.burmaRoadTargets.isEmpty
+        ? 1
+        : finalState.burmaRoadTargets.length;
+
+    final results = finalState.competitors.map((c) {
+      final roundsStarted = _countTurnStarted(events, c.competitorId);
+      final roundsPlayed = roundsStarted > 0
+          ? math.min(roundsStarted, totalRounds)
+          : (c.isComplete
+                ? totalRounds
+                : c.practiceRound.clamp(0, totalRounds));
+
+      return BurmaRoadCompetitorResult(
+        competitorId: c.competitorId,
+        competitorName: c.name,
+        finalScore: c.score,
+        hits: c.practiceSuccesses,
+        roundsPlayed: roundsPlayed,
+      );
+    }).toList();
+
+    results.sort((a, b) => b.finalScore.compareTo(a.finalScore));
+    return results;
+  }
+
   GameEngine? _engineFor(GameType type) => switch (type) {
         GameType.aroundTheClock => _aroundTheClockEngine,
         GameType.catch40 => _catch40Engine,
         GameType.bobs27 => _bobs27Engine,
         GameType.shanghai => _shanghaiEngine,
         GameType.checkoutPractice => _checkoutPracticeEngine,
+        GameType.burmaRoad => _burmaRoadEngine,
         _ => null,
       };
 

@@ -335,7 +335,7 @@ class GameSetupNotifier extends _$GameSetupNotifier {
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
-  static GameConfig _defaultConfigFor(GameType type) => switch (type) {
+ static GameConfig _defaultConfigFor(GameType type) => switch (type) {
         GameType.x01 => const GameConfig.x01(
             startingScore: 501,
             inStrategy: 'straight',
@@ -355,7 +355,9 @@ class GameSetupNotifier extends _$GameSetupNotifier {
         GameType.countUp          => const GameConfig.countUp(
             totalRounds: GameConfigurationConstants.countUpDefaultRounds,
           ),
+        GameType.burmaRoad        => const GameConfig.burmaRoad(),
       };
+  
 
   static GameType _gameTypeFor(GameConfig config) => config.map(
         x01: (_) => GameType.x01,
@@ -366,5 +368,6 @@ class GameSetupNotifier extends _$GameSetupNotifier {
         bobs27: (_) => GameType.bobs27,
         checkoutPractice: (_) => GameType.checkoutPractice,
         countUp: (_) => GameType.countUp,
+        burmaRoad: (_) => GameType.burmaRoad,
       );
 }

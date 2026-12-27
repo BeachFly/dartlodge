@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/widgets/app_dialog_widget.dart';

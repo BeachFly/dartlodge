@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -223,6 +223,10 @@ class VariantSelectionPage extends ConsumerWidget {
           config: GameConfig.countUp(
             totalRounds: GameConfigurationConstants.countUpDefaultRounds,
           ),
+        ),
+        _VariantEntry(
+          label: 'Burma Road',
+          config: GameConfig.burmaRoad(),
         ),
       ];
 

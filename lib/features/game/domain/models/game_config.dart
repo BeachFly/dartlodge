@@ -6,6 +6,27 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'game_config.freezed.dart';
 part 'game_config.g.dart';
 
+List<String> buildBurmaRoadTargets({
+  required String direction,
+  required List<int> numbers,
+  required bool includeDoubles,
+  required bool includeTriples,
+  required bool includeThreeInABed,
+  required bool includeBull,
+}) {
+  final orderedNumbers = List<int>.from(numbers)
+    ..sort((a, b) =>
+        direction == 'bottomUp' ? a.compareTo(b) : b.compareTo(a));
+
+  return [
+    for (final n in orderedNumbers) '$n',
+    if (includeDoubles) 'DOUBLE',
+    if (includeTriples) 'TRIPLE',
+    if (includeThreeInABed) '3 IN A BED',
+    if (includeBull) 'BULL',
+  ];
+}
+
 /// Base Game Configuration
 @freezed
 abstract class GameConfig with _$GameConfig {
@@ -26,6 +47,18 @@ abstract class GameConfig with _$GameConfig {
   /// Legacy payloads carrying a single `variant` string deserialise to
   /// `{scoring: <that>, targetMode: 'fixed'}` via [_readCricketScoring].
   /// See `docs/plans/2026-05-19-cricket-target-modes-design.md` §2.
+  /// 
+  const factory GameConfig.burmaRoad({
+    @Default('topDown') String direction, // 'topDown' or 'bottomUp'
+    @Default(<int>[12, 13, 14, 15, 16, 17, 18, 19, 20]) List<int> numbers,
+    @Default(true) bool includeDoubles,
+    @Default(true) bool includeTriples,
+    @Default(false) bool includeThreeInABed,
+    @Default(true) bool includeBull,
+    @Default(40) int startingScore,
+    @Default(null) String? startingPlayerId,
+  }) = BurmaRoadGameConfig;
+
   const factory GameConfig.cricket({
     @JsonKey(readValue: _readCricketScoring)
     @Default('standard')
