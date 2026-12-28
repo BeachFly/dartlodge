@@ -407,7 +407,7 @@ as Map<String, int>,
 @JsonSerializable()
 
 class BurmaRoadGameConfig implements GameConfig {
-  const BurmaRoadGameConfig({this.direction = 'topDown',  List<int> numbers = const <int>[12, 13, 14, 15, 16, 17, 18, 19, 20], this.includeDoubles = true, this.includeTriples = true, this.includeThreeInABed = false, this.includeBull = true, this.startingScore = 40, this.startingPlayerId = null,  String? $type}): _numbers = numbers,$type = $type ?? 'burmaRoad';
+  const BurmaRoadGameConfig({this.direction = 'topDown',  List<int> numbers = const <int>[13, 14, 15, 16, 17, 18, 19, 20], this.includeDoubles = true, this.includeTriples = true, this.includeThreeInABed = true, this.includeBull = true, this.startingScore = 40, this.startingPlayerId = null,  String? $type}): _numbers = numbers,$type = $type ?? 'burmaRoad';
   factory BurmaRoadGameConfig.fromJson(Map<String, dynamic> json) => _$BurmaRoadGameConfigFromJson(json);
 
 @JsonKey() final  String direction;

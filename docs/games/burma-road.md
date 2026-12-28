@@ -7,11 +7,13 @@ If the highest score is tied, the game ends as a draw with no sole winner.
 ## Configuration
 
 - Starting score: 40 points.
-- Number targets: a configurable subset of 1–20, defaulting to 20 down to 12.
+- Number targets: a configurable subset of 1–20, defaulting to 20 down to 13.
 - Direction: number targets are visited high-to-low or low-to-high.
-- Special targets follow the number targets in this order: Doubles, Triples,
-  3 in a Bed, Bull. Doubles, Triples, and Bull are enabled by default; 3 in a
-  Bed is optional and disabled by default.
+- The default target sequence is 20, 19, Doubles, 18, 17, Triples, 16, 15,
+  Bull, 14, 13, and 3 in a Bed.
+- Doubles, Triples, and Bull are inserted after every two number targets;
+  3 in a Bed is last. All special targets are enabled by default and can be
+  disabled in game configuration.
 
 ## Scoring and turns
 

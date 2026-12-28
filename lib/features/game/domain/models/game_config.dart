@@ -19,11 +19,14 @@ List<String> buildBurmaRoadTargets({
         direction == 'bottomUp' ? a.compareTo(b) : b.compareTo(a));
 
   return [
-    for (final n in orderedNumbers) '$n',
+    ...orderedNumbers.take(2).map((n) => '$n'),
     if (includeDoubles) 'DOUBLE',
+    ...orderedNumbers.skip(2).take(2).map((n) => '$n'),
     if (includeTriples) 'TRIPLE',
-    if (includeThreeInABed) '3 IN A BED',
+    ...orderedNumbers.skip(4).take(2).map((n) => '$n'),
     if (includeBull) 'BULL',
+    ...orderedNumbers.skip(6).map((n) => '$n'),
+    if (includeThreeInABed) '3 IN A BED',
   ];
 }
 
@@ -50,10 +53,10 @@ abstract class GameConfig with _$GameConfig {
   /// 
   const factory GameConfig.burmaRoad({
     @Default('topDown') String direction, // 'topDown' or 'bottomUp'
-    @Default(<int>[12, 13, 14, 15, 16, 17, 18, 19, 20]) List<int> numbers,
+    @Default(<int>[13, 14, 15, 16, 17, 18, 19, 20]) List<int> numbers,
     @Default(true) bool includeDoubles,
     @Default(true) bool includeTriples,
-    @Default(false) bool includeThreeInABed,
+    @Default(true) bool includeThreeInABed,
     @Default(true) bool includeBull,
     @Default(40) int startingScore,
     @Default(null) String? startingPlayerId,

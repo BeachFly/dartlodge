@@ -2,8 +2,9 @@
 /**
  * End-to-End: Burma Road manual scoring and completion.
  *
- * The default target sequence is 20→12, Doubles, Triples, Bull. Score one
- * target-appropriate dart in each round, then advance the solo turn.
+ * The default target sequence is 20, 19, Doubles, 18, 17, Triples, 16, 15,
+ * Bull, 14, 13, and 3 in a Bed. Score the target in each round, then advance
+ * the solo turn.
  *
  * Serve a sim-enabled web build on :6780 (see docs/E2E_REGRESSION.md).
  */
@@ -13,8 +14,8 @@ import { test, expect, Browser, Page } from '@playwright/test';
 const BASE_URL = 'http://localhost:6780';
 const PIXEL_6A = { viewport: { width: 412, height: 915 } };
 const TARGETS = [
-  '20', '19', '18', '17', '16', '15', '14', '13', '12',
-  'DOUBLE', 'TRIPLE', 'BULL',
+  '20', '19', 'DOUBLE', '18', '17', 'TRIPLE', '16', '15', 'BULL', '14', '13',
+  '3 IN A BED',
 ];
 
 async function boot(browser: Browser): Promise<Page> {
@@ -35,6 +36,7 @@ function winningDartLabel(target: string): string {
   if (target === 'DOUBLE') return 'Double 20 20';
   if (target === 'TRIPLE') return 'Triple 20 20';
   if (target === 'BULL') return 'Single Bull 25 BULL';
+  if (target === '3 IN A BED') return 'Single 20 20';
   return `Single ${target} ${target}`;
 }
 
@@ -66,14 +68,19 @@ test.describe('Burma Road', { tag: ['@burmaroad'] }, () => {
       await expect(page.getByText(target, { exact: true }).first())
         .toBeVisible({ timeout: 15000 });
       await expect(unusedDarts).toHaveCount(3);
-      await page.getByRole('button', { name: winningDartLabel(target), exact: true })
-        .click({ force: true });
-      await expect(unusedDarts).toHaveCount(2);
       const miss = page.getByRole('button', { name: 'Miss MISS', exact: true });
-      await miss.click({ force: true });
-      await expect(unusedDarts).toHaveCount(1);
-      await miss.click({ force: true });
-      await expect(unusedDarts).toHaveCount(0);
+      const requiredHits = target === '3 IN A BED' ? 3 : 1;
+      for (let dart = 0; dart < requiredHits; dart++) {
+        await page.getByRole('button', {
+          name: winningDartLabel(target),
+          exact: true,
+        }).click({ force: true });
+        await expect(unusedDarts).toHaveCount(2 - dart);
+      }
+      for (let dart = requiredHits; dart < 3; dart++) {
+        await miss.click({ force: true });
+        await expect(unusedDarts).toHaveCount(2 - dart);
+      }
       const nextRound = page.getByRole('button', { name: /NEXT ROUND/i });
       await expect(nextRound).toBeEnabled();
       await nextRound.click({ force: true });

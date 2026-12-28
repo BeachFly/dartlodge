@@ -41,10 +41,10 @@ BurmaRoadGameConfig _$BurmaRoadGameConfigFromJson(Map<String, dynamic> json) =>
           (json['numbers'] as List<dynamic>?)
               ?.map((e) => (e as num).toInt())
               .toList() ??
-          const <int>[12, 13, 14, 15, 16, 17, 18, 19, 20],
+          const <int>[13, 14, 15, 16, 17, 18, 19, 20],
       includeDoubles: json['includeDoubles'] as bool? ?? true,
       includeTriples: json['includeTriples'] as bool? ?? true,
-      includeThreeInABed: json['includeThreeInABed'] as bool? ?? false,
+      includeThreeInABed: json['includeThreeInABed'] as bool? ?? true,
       includeBull: json['includeBull'] as bool? ?? true,
       startingScore: (json['startingScore'] as num?)?.toInt() ?? 40,
       startingPlayerId: json['startingPlayerId'] as String? ?? null,
