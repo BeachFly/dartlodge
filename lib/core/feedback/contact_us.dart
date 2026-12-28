@@ -19,7 +19,7 @@ Uri contactMailtoUri({String? version}) => Uri(
       // `query` (not `queryParameters`) so spaces encode as %20 — mail
       // clients do not decode `+` back into spaces.
       query: 'subject=${Uri.encodeComponent(
-        version == null ? 'DartLodge feedback' : 'DartLodge feedback (v$version)',
+        version == null ? 'Double Bull feedback' : 'Double Bull feedback (v$version)',
       )}',
     );
 

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DartLodge — Free, offline darts scoring &amp; stats</title>
-  <meta name="description" content="DartLodge is a free, open-source, local-first darts scoring app: X01, Cricket, Around the Clock, Bob's 27, Catch 40, Shanghai, Count-Up and Checkout Practice, with deep statistics, impact heatmaps and optional camera auto-scoring. No account, no ads, no tracking." />
-  <meta property="og:title" content="DartLodge — darts scoring &amp; stats, free and offline" />
+  <title>Double Bull — Free, offline darts scoring &amp; stats</title>
+  <meta name="description" content="Double Bull is a free, open-source, local-first darts scoring app: X01, Cricket, Around the Clock, Bob's 27, Catch 40, Shanghai, Count-Up and Checkout Practice, with deep statistics, impact heatmaps and optional camera auto-scoring. No account, no ads, no tracking." />
+  <meta property="og:title" content="Double Bull — darts scoring &amp; stats, free and offline" />
   <meta property="og:description" content="Score every classic game and practice mode, then dive into stats and impact heatmaps. Private by design: everything stays on your device." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="favicon.png" />
@@ -78,7 +78,8 @@
       border-bottom: 1px solid var(--line);
     }
     .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 700; font-size: 1.35rem; letter-spacing: 0.06em; color: var(--neon); text-decoration: none; }
+    .brand { display: flex; align-items: center; gap: 0.3em; font-weight: 700; font-size: 1.35rem; letter-spacing: 0.06em; color: var(--neon); text-decoration: none; }
+    .brand-mark { display: block; width: 1.25em; height: 1.05em; flex: none; }
     .brand span { color: var(--text); }
     .nav-links { display: flex; align-items: center; gap: 28px; }
     .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
@@ -211,7 +212,17 @@
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="#top">DART<span>LODGE</span></a>
+      <a class="brand" href="#top" aria-label="Double Bull">
+        <svg class="brand-mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8 1 2l2 8 3 2-1 4q1 6 4 9 4-3 5-9l-1-4 3-2 2-8-4 6" />
+            <path d="M23 8l-4-6 2 8 3 2-1 4q1 6 4 9 4-3 5-9l-1-4 3-2 2-8-4 6" />
+            <path d="M7 15h.1m3.8 0h.1M7 20h4" />
+            <path d="M25 15h.1m3.8 0h.1M25 20h4" />
+          </g>
+        </svg>
+        DOUBLE <span>BULL</span>
+      </a>
       <nav class="nav-links">
         <a href="#features">Features</a>
         <a href="#games">Games</a>
@@ -238,7 +249,7 @@
           </div>
         </div>
         <div class="hero-phone rise d3">
-          <div class="phone"><img src="shots/x01.png" alt="DartLodge X01 scoreboard" /></div>
+          <div class="phone"><img src="shots/x01.png" alt="Double Bull X01 scoreboard" /></div>
         </div>
       </section>
 
@@ -255,7 +266,7 @@
         <div class="sec-head">
           <div class="sec-tag">Everything in one app</div>
           <h2>Built for players who love the detail.</h2>
-          <p>From a quick 501 to a full statistical breakdown of your throwing. DartLodge keeps score and turns it into insight.</p>
+          <p>From a quick 501 to a full statistical breakdown of your throwing. Double Bull keeps score and turns it into insight.</p>
         </div>
         <div class="features">
           <div class="card">
@@ -305,7 +316,7 @@
               <span class="beta">Beta</span>
             </div>
             <h2>Let your camera keep score.</h2>
-            <p>Point your phone at the board and DartLodge scores your darts automatically. It is an on-device feature that is still learning. Camera-scored throws also unlock <strong>impact heatmaps</strong>: a density map of exactly where your darts land, per game and across your whole history.</p>
+            <p>Point your phone at the board and Double Bull scores your darts automatically. It is an on-device feature that is still learning. Camera-scored throws also unlock <strong>impact heatmaps</strong>: a density map of exactly where your darts land, per game and across your whole history.</p>
             <div class="meta">
               <span>Off by default</span>
               <span>Runs on your device</span>
@@ -341,7 +352,7 @@
       <section>
         <div class="cta-band">
           <h2>Ready to throw?</h2>
-          <p>Play instantly in your browser, or grab the source. DartLodge is free and open source under the MIT license.</p>
+          <p>Play instantly in your browser, or grab the source. Double Bull is free and open source under the MIT license.</p>
           <div class="cta-row">
             <a class="btn btn-primary" href="app/">▶ Play in your browser</a>
             <a class="btn btn-ghost" href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">Star on GitHub</a>
@@ -354,8 +365,18 @@
   <footer>
     <div class="wrap foot">
       <div>
-        <a class="brand" href="#top" style="font-size:1.15rem;">DART<span>LODGE</span></a>
-        <div class="fine" style="margin-top:8px;">Built with Flutter · MIT-licensed · "DartLodge", the logo and store assets are reserved (see TRADEMARK).</div>
+        <a class="brand" href="#top" style="font-size:1.15rem;" aria-label="Double Bull">
+          <svg class="brand-mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 8 1 2l2 8 3 2-1 4q1 6 4 9 4-3 5-9l-1-4 3-2 2-8-4 6" />
+              <path d="M23 8l-4-6 2 8 3 2-1 4q1 6 4 9 4-3 5-9l-1-4 3-2 2-8-4 6" />
+              <path d="M7 15h.1m3.8 0h.1M7 20h4" />
+              <path d="M25 15h.1m3.8 0h.1M25 20h4" />
+            </g>
+          </svg>
+          DOUBLE <span>BULL</span>
+        </a>
+        <div class="fine" style="margin-top:8px;">Built with Flutter · MIT-licensed · "Double Bull", the logo and store assets are reserved (see TRADEMARK).</div>
       </div>
       <div class="foot-links">
         <a href="app/">Play in browser</a>

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
+import 'dart_input_grid_widget.dart';
 import 'manual_scoring_input.dart';
 
 class PracticeInputButtonsWidget extends StatelessWidget {
@@ -13,6 +15,7 @@ class PracticeInputButtonsWidget extends StatelessWidget {
     required this.enabled,
     this.doublesOnly = false,
     this.fullBoard = false,
+    this.burmaRoadTarget,
     super.key,
   });
 
@@ -22,10 +25,11 @@ class PracticeInputButtonsWidget extends StatelessWidget {
   final bool enabled;
   final bool doublesOnly;
 
-  /// Offer the full board picker regardless of game type, the live target, or
-  /// [doublesOnly]. Camera-first boards set it for BOTH paths of the dart band —
-  /// correcting a recorded dart and adding one the camera missed — so the
-  /// player gets one picker for what is, to them, the same action (#799):
+  /// Offer the full board picker regardless of the live target or
+  /// [doublesOnly]. Camera-first boards that allow unrestricted correction set
+  /// it for BOTH paths of the dart band — correcting a recorded dart and adding
+  /// one the camera missed — so the player gets one picker for what is, to them,
+  /// the same action (#799). Burma Road deliberately ignores this override:
   ///
   ///  * Correction: a false-positive auto-score may have advanced the target,
   ///    and the player must be able to record the segment actually thrown so
@@ -41,15 +45,55 @@ class PracticeInputButtonsWidget extends StatelessWidget {
   ///
   /// Every full-board picker here — this one and Catch 40 / Checkout Practice
   /// live entry — follows the Simplified scoring keypad setting via
-  /// [ManualScoringInput].
+  /// [ManualScoringInput]. Burma Road remains target-restricted, including
+  /// camera-first entry and correction.
   final bool fullBoard;
+
+  final String? burmaRoadTarget;
 
   @override
   Widget build(BuildContext context) {
+    if (gameType == GameType.burmaRoad) {
+      final target = burmaRoadTarget;
+      if (target == null) {
+        throw StateError('Burma Road input requires its active target.');
+      }
+      if (target == 'DOUBLE' || target == 'TRIPLE') {
+        return DartInputGridWidget(
+          mode: target == 'DOUBLE'
+              ? DartInputGridMode.doublesOnly
+              : DartInputGridMode.triplesOnly,
+          onSegmentTapped: onDartThrown,
+          enabled: enabled,
+        );
+      }
+      if (target == 'BULL') {
+        return _BurmaRoadBullInputBar(
+          enabled: enabled,
+          onDartThrown: onDartThrown,
+        );
+      }
+      if (target == '3 IN A BED') {
+        return ManualScoringInput(
+          onSegmentTapped: onDartThrown,
+          enabled: enabled,
+        );
+      }
+      final number = int.tryParse(target);
+      if (number == null || number < 1 || number > 20) {
+        throw StateError('Unsupported Burma Road target: $target');
+      }
+      return _AroundTheClockInputBar(
+        n: number,
+        doublesOnly: false,
+        enabled: enabled,
+        onDartThrown: onDartThrown,
+      );
+    }
+
     if (fullBoard ||
         gameType == GameType.catch40 ||
-        gameType == GameType.checkoutPractice ||
-        gameType == GameType.burmaRoad) {
+        gameType == GameType.checkoutPractice) {
       return ManualScoringInput(
         onSegmentTapped: onDartThrown,
         enabled: enabled,
@@ -118,6 +162,81 @@ class PracticeInputButtonsWidget extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _BurmaRoadBullInputBar extends StatelessWidget {
+  const _BurmaRoadBullInputBar({
+    required this.enabled,
+    required this.onDartThrown,
+  });
+
+  final bool enabled;
+  final void Function(String segment) onDartThrown;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: colorScheme.outline, width: 1),
+        ),
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Semantics(
+                label: l10n.gameSegmentMiss,
+                child: _AtcInputCell(
+                  label: 'MISS',
+                  bgColor: colorScheme.surface,
+                  fgColor: colorScheme.onSurface,
+                  dotCount: 0,
+                  dimForeground: false,
+                  enabled: enabled,
+                  onTap: () => onDartThrown('MISS'),
+                ),
+              ),
+            ),
+            VerticalDivider(width: 1, color: colorScheme.outline),
+            Expanded(
+              child: Semantics(
+                label: l10n.gameSegmentSingleBull,
+                child: _AtcInputCell(
+                  label: 'SB',
+                  bgColor: colorScheme.surfaceContainerHighest,
+                  fgColor: colorScheme.onSurface,
+                  dotCount: 0,
+                  dimForeground: false,
+                  enabled: enabled,
+                  onTap: () => onDartThrown('SB'),
+                ),
+              ),
+            ),
+            VerticalDivider(width: 1, color: colorScheme.outline),
+            Expanded(
+              child: Semantics(
+                label: l10n.gameSegmentDoubleBull,
+                child: _AtcInputCell(
+                  label: 'DB',
+                  bgColor: colorScheme.primaryFixed,
+                  fgColor: AppColors.onPrimaryFixed,
+                  dotCount: 2,
+                  dimForeground: false,
+                  enabled: enabled,
+                  onTap: () => onDartThrown('DB'),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

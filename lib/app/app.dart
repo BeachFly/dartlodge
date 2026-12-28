@@ -3,9 +3,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' as material_ui
+import 'package:material_ui/material_ui.dart'
+    as material_ui
     show GlobalMaterialLocalizations, ScaffoldMessenger, ScaffoldMessengerState;
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../core/persistence/database_provider.dart';
 import '../core/utils/app_theme.dart';
 import '../core/widgets/error_retry_widget.dart';
@@ -45,9 +47,7 @@ class DartsApp extends ConsumerWidget {
 
     return dbState.when(
       loading: () => const _BootstrapApp(
-        child: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        child: Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       error: (e, _) => _BootstrapApp(
         // Styled, localized error surface (#616). The raw exception [e] is not
@@ -56,20 +56,17 @@ class DartsApp extends ConsumerWidget {
         // to Sentry's zone handler, so this startup failure is currently
         // unreported; wiring `Sentry.captureException(e)` once (not per rebuild)
         // would be a separate observability follow-up.
-        child: _DbErrorScreen(
-          onRetry: () => ref.invalidate(databaseProvider),
-        ),
+        child: _DbErrorScreen(onRetry: () => ref.invalidate(databaseProvider)),
       ),
       data: (_) {
         final router = ref.watch(routerProvider);
-        final themeMode =
-            ref.watch(settingsProvider).value ?? ThemeMode.light;
+        final themeMode = ref.watch(settingsProvider).value ?? ThemeMode.light;
         // Locale? — null means "follow system". Loading/error also surface as
         // null, which correctly falls through to system resolution until the
         // stored preference loads and triggers a rebuild.
         final locale = ref.watch(localeSettingProvider).value;
         return MaterialApp.router(
-          title: 'DartLodge',
+          title: 'Double Bull',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
@@ -110,14 +107,14 @@ class _BootstrapApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Double Bull',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       supportedLocales: kSupportedLocales,
       localizationsDelegates: _appLocalizationsDelegates,
-      builder: (context, child) =>
-          _withMaterialUiScaffoldMessenger(child),
+      builder: (context, child) => _withMaterialUiScaffoldMessenger(child),
       home: child,
     );
   }

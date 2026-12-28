@@ -62,6 +62,9 @@ jobs:
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
+      - name: Set web app name
+        run: python3 tools/set-web-branding.py
+
       - name: Write Drift web worker entrypoint
         run: |
           cat > web/drift_worker.dart <<'EOF'

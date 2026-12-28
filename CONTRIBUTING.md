@@ -1,4 +1,4 @@
-# Contributing to DartLodge
+# Contributing to Double Bull
 
 Thanks for your interest! This is a solo-maintained, local-first Flutter
 darts app. Issues, bug reports, and pull requests are welcome.

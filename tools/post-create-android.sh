@@ -50,7 +50,7 @@ fi
 # Override the user-visible app label (default is the pubspec name dart_lodge)
 MANIFEST="android/app/src/main/AndroidManifest.xml"
 if [[ -f $MANIFEST ]]; then
-  sed -i 's/android:label="dart_lodge"/android:label="DartLodge"/g' "$MANIFEST"
+  sed -i 's/android:label="dart_lodge"/android:label="Double Bull"/g' "$MANIFEST"
 fi
 
 # Disable R8 shrinking on the release build. Flutter 3.44+'s Gradle plugin
@@ -105,4 +105,4 @@ if [[ -f test/widget_test.dart ]] && grep -q "MyApp" test/widget_test.dart; then
   rm -f test/widget_test.dart
 fi
 
-echo "android applicationId set to app.dartlodge, label set to DartLodge, minSdk left at Flutter's default, R8 shrinking disabled, built-in Kotlin enabled"
+echo "android applicationId set to app.dartlodge, label set to Double Bull, minSdk left at Flutter's default, R8 shrinking disabled, built-in Kotlin enabled"

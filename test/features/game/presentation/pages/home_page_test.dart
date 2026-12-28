@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
+import 'package:dart_lodge/core/utils/app_colors.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
@@ -38,6 +41,27 @@ class _FixedGameSetupNotifier extends GameSetupNotifier {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+ThemeData _materialUiLightTheme() {
+  final base = ThemeData.light(useMaterial3: true);
+  return base.copyWith(
+    colorScheme: base.colorScheme.copyWith(
+      primary: AppColors.primary,
+      primaryFixed: AppColors.primaryFixed,
+      onPrimaryFixed: AppColors.onPrimaryFixed,
+      surface: AppColors.surface,
+      onSurface: AppColors.onSurface,
+      surfaceContainerLow: AppColors.surfaceContainerLow,
+      surfaceContainerHighest: AppColors.surfaceContainerHighest,
+      onSurfaceVariant: AppColors.onSurfaceVariant,
+    ),
+    textTheme: TextTheme(
+      titleMedium: AppTextStyles.titleMedium,
+      labelMedium: AppTextStyles.labelMedium,
+      labelSmall: AppTextStyles.labelSmall,
+    ),
+  );
+}
+
 Widget _buildApp({GoRouter? router, Locale? locale}) {
   final r = router ??
       GoRouter(
@@ -54,15 +78,24 @@ Widget _buildApp({GoRouter? router, Locale? locale}) {
     ],
     child: MaterialApp.router(
       routerConfig: r,
-      theme: AppTheme.light(),
+      theme: _materialUiLightTheme(),
       locale: locale,
       localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
+      builder: (context, child) => flutter_material.Theme(
+        data: AppTheme.light(),
+        child: child ?? const flutter_material.SizedBox.shrink(),
+      ),
     ),
   );
+}
+
+Future<void> _flushFontUpdates(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  await tester.pump();
 }
 
 /// Builds an app whose router captures which page was navigated to.
@@ -115,11 +148,12 @@ void main() {
   // ── Render tests ────────────────────────────────────────────────────────────
 
   group('HomePage — render', () {
-    testWidgets('renders DARTLODGE app title in header', (tester) async {
+    testWidgets('renders Double Bull app title in header', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('DARTLODGE'), findsOneWidget);
+      expect(find.text('DOUBLE BULL'), findsOneWidget);
+      await _flushFontUpdates(tester);
     });
 
     testWidgets('renders all four game cards', (tester) async {

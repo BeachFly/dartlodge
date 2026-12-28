@@ -79,7 +79,7 @@ final class LoadedGameStateProvider
   }
 }
 
-String _$loadedGameStateHash() => r'e505dbb44a0eec01506e4e0e4ee95b96965107ef';
+String _$loadedGameStateHash() => r'4d148e622c06af63f85f336d83f68eea6918fa6f';
 
 /// Loads a game from persistence and replays all recorded events to produce
 /// the current [GameState]. Returns null when no game exists for [gameId].

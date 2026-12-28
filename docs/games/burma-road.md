@@ -24,8 +24,14 @@ If the highest score is tied, the game ends as a draw with no sole winner.
   board value.
 - For Bull, either single or double bull scores its normal board value.
 - During 3 in a Bed, darts score their normal board value as thrown. The target
-  is hit only when all three darts in the turn land on the same number from
-  1–20. A partial attempt does not count as hitting the target.
+  is hit when all three darts in the turn land on the same number from 1–20, or
+  when all three land in the bull area. Single and double bulls may be mixed.
+  A partial attempt does not count as hitting the target.
+- Manual entry is target-specific: a number offers its single, double, triple,
+  and MISS; Doubles offers D1–D20, DB, and MISS; Triples offers T1–T20 and
+  MISS; Bull offers SB, DB, and MISS. 3 in a Bed offers the full board,
+  including both bulls. Camera-first entry and corrections use the same
+  target-specific options.
 - If the turn does not hit its target, halve the competitor's accumulated score,
   rounding down to a whole point.
 - At the end of a turn, that competitor advances to the next target. A player

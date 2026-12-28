@@ -27,7 +27,8 @@ class FileCaptureStore implements CaptureStore {
   @override
   bool get isSupported => true;
 
-  String _stem(String gameId, CaptureHandle handle) => '${gameId}_${handle.key}';
+  String _stem(String gameId, CaptureHandle handle) =>
+      '${gameId}_${handle.key}';
 
   File _frameFile(String stem) => File(p.join(baseDir.path, '$stem.jpg'));
   File _sidecarFile(String stem) => File(p.join(baseDir.path, '$stem.json'));
@@ -42,15 +43,20 @@ class FileCaptureStore implements CaptureStore {
   }
 
   @override
-  Future<void> applyCorrection(String gameId, CaptureHandle handle,
-      List<CorrectedDart> corrected) async {
+  Future<void> applyCorrection(
+    String gameId,
+    CaptureHandle handle,
+    List<CorrectedDart> corrected,
+  ) async {
     final file = _sidecarFile(_stem(gameId, handle));
     if (!await file.exists()) return;
     final record = CaptureRecord.fromJson(
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>);
+      jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+    );
     await file.writeAsString(
-        jsonEncode(record.withCorrection(corrected).toJson()),
-        flush: true);
+      jsonEncode(record.withCorrection(corrected).toJson()),
+      flush: true,
+    );
   }
 
   @override
@@ -59,8 +65,11 @@ class FileCaptureStore implements CaptureStore {
     final records = <CaptureRecord>[];
     await for (final entity in baseDir.list()) {
       if (entity is File && entity.path.endsWith('.json')) {
-        records.add(CaptureRecord.fromJson(
-            jsonDecode(await entity.readAsString()) as Map<String, dynamic>));
+        records.add(
+          CaptureRecord.fromJson(
+            jsonDecode(await entity.readAsString()) as Map<String, dynamic>,
+          ),
+        );
       }
     }
     return records;
@@ -74,15 +83,18 @@ class FileCaptureStore implements CaptureStore {
       final stem = _stem(record.gameId, record.handle);
       final frame = _frameFile(stem);
       final sidecar = _sidecarFile(stem);
-      final size = (await frame.exists() ? await frame.length() : 0) +
+      final size =
+          (await frame.exists() ? await frame.length() : 0) +
           (await sidecar.exists() ? await sidecar.length() : 0);
-      metas.add(CaptureMeta(
-        gameId: record.gameId,
-        handle: record.handle,
-        sizeBytes: size,
-        timestamp: record.timestamp,
-        wasCorrected: record.wasCorrected,
-      ));
+      metas.add(
+        CaptureMeta(
+          gameId: record.gameId,
+          handle: record.handle,
+          sizeBytes: size,
+          timestamp: record.timestamp,
+          wasCorrected: record.wasCorrected,
+        ),
+      );
     }
     for (final meta in policy.selectForPruning(metas)) {
       final stem = _stem(meta.gameId, meta.handle);
@@ -92,10 +104,11 @@ class FileCaptureStore implements CaptureStore {
   }
 
   @override
-  Future<void> writeExportZip(String destPath,
-      {void Function(double)? onProgress,
-      List<({String archivePath, String content})> extraFiles =
-          const []}) async {
+  Future<void> writeExportZip(
+    String destPath, {
+    void Function(double)? onProgress,
+    List<({String archivePath, String content})> extraFiles = const [],
+  }) async {
     // Stream each capture file straight to the zip on disk (#468). The archive
     // package's ZipFileEncoder reads via InputFileStream and writes via
     // OutputFileStream, so peak memory is bounded by chunk buffers — never the
@@ -118,7 +131,11 @@ class FileCaptureStore implements CaptureStore {
         // STORE (no deflate): frames are already-compressed JPEG so re-encoding
         // wastes CPU for ~no size gain; sidecars are tiny. Flat basenames keep
         // the probe's `dartlodge-export-*.zip` ingest contract.
-        await encoder.addFile(file, p.basename(file.path), ZipFileEncoder.STORE);
+        await encoder.addFile(
+          file,
+          p.basename(file.path),
+          ZipFileEncoder.STORE,
+        );
         onProgress?.call(++done / total);
       }
       // In-memory extras (#686): recorded session bundles under `sessions/`.
@@ -127,7 +144,8 @@ class FileCaptureStore implements CaptureStore {
       for (final extra in extraFiles) {
         final bytes = utf8.encode(extra.content);
         encoder.addArchiveFile(
-            ArchiveFile(extra.archivePath, bytes.length, bytes));
+          ArchiveFile(extra.archivePath, bytes.length, bytes),
+        );
         onProgress?.call(++done / total);
       }
     } finally {
@@ -155,7 +173,9 @@ class FileCaptureStore implements CaptureStore {
 /// Resolve the default on-device capture store (under application support).
 Future<CaptureStore> openDefaultCaptureStore() async {
   final support = await getApplicationSupportDirectory();
-  return FileCaptureStore(Directory(p.join(support.path, 'auto_scorer', 'captures')));
+  return FileCaptureStore(
+    Directory(p.join(support.path, 'auto_scorer', 'captures')),
+  );
 }
 
 /// Reserve a temp-dir path for an export zip (#381 §6). The file is named
@@ -183,10 +203,12 @@ Future<int> exportZipSizeBytes(String path) async {
 /// photo-library permission needed, and no in-memory copy of the (possibly
 /// large) zip (#468).
 Future<void> shareCaptureZipFile(String path) async {
-  await SharePlus.instance.share(ShareParams(
-    files: [XFile(path, mimeType: 'application/zip')],
-    subject: 'DartLodge training data',
-  ));
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [XFile(path, mimeType: 'application/zip')],
+      subject: 'Double Bull training data',
+    ),
+  );
 }
 
 /// Filename-safe UTC timestamp (`yyyyMMdd-HHmmssZ`) for the export zip name.

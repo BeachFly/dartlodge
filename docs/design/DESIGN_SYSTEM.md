@@ -1,4 +1,4 @@
-# Design System — DartLodge
+# Design System — Double Bull
 
 **Theme name:** Dual-Tone Performance Framework
 **Last updated:** 2026-04-01

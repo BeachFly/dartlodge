@@ -7,7 +7,7 @@ X01/Cricket in/out strategy, legs-to-win, and starting score are set via the con
 
 ### Dart pickers: one per scoring mode (#799)
 Entering and correcting a dart use the same picker within a scoring mode:
-- **Camera-first (auto-scoring on):** the dart band's "+" (missed dart) and recorded-dart taps both open the full board via `ManualScoringInput`, so they follow the Simplified scoring keypad setting. This holds on X01, Count-Up and every practice game (`PracticeInputButtonsWidget(fullBoard: true)`). Cricket keeps its own target-scoped sheets.
+- **Camera-first (auto-scoring on):** the dart band's "+" (missed dart) and recorded-dart taps both open the full board via `ManualScoringInput`, so they follow the Simplified scoring keypad setting. This holds on X01, Count-Up and practice games except Burma Road. Burma Road keeps its target-specific keypad for both entry and correction, including camera-first mode. Cricket keeps its own target-scoped sheets.
 - **Manual:** tapping a recorded status-bar dart of the current turn (until NEXT ROUND) opens the game's live-entry picker. That is the MISS/S/D/T bar for ATC and Shanghai (Doubles-Only S/T lock kept), the doubles bar for Bob's 27, or the keypad for X01, Count-Up, Catch 40 and Checkout. An ATC correction bar shows the target that dart was thrown at (`ActivePracticeNotifier.targetBeforeTurnDart`), not the live, already-advanced one.
 
 ### Colors

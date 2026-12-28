@@ -45,6 +45,9 @@ jobs:
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
+      - name: Set web app name
+        run: python3 tools/set-web-branding.py
+
       - name: Write Drift web worker entrypoint
         run: |
           cat > web/drift_worker.dart <<'EOF'
@@ -91,10 +94,10 @@ jobs:
             <head>
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1">
-              <title>DartLodge branch preview</title>
+              <title>Double Bull branch preview</title>
             </head>
             <body>
-              <p><a href="/dartlodge/preview/fix-burma-road-integration/">Open the DartLodge branch preview</a></p>
+              <p><a href="/dartlodge/preview/fix-burma-road-integration/">Open the Double Bull branch preview</a></p>
             </body>
           </html>
           EOF

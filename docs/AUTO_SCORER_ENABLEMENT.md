@@ -76,7 +76,7 @@ input size, preprocessing or threshold semantics change.
 
   ```xml
   <key>NSCameraUsageDescription</key>
-  <string>DartLodge uses the camera to automatically score your darts.</string>
+  <string>Double Bull uses the camera to automatically score your darts.</string>
   ```
 
 ## 4. Use it (and the recall caveat)

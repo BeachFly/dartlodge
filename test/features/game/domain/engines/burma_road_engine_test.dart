@@ -195,6 +195,23 @@ void main() {
     expect(missed.state.competitors.single.score, 49);
   });
 
+  test('3 in a bed accepts three bulls, including mixed single and double', () {
+    var state = _startTurn(
+      engine,
+      _state(targets: const ['3 IN A BED']),
+      'c1',
+    );
+    state = _throw(engine, state, segment: 25, multiplier: 1);
+    state = _throw(engine, state, segment: 25, multiplier: 2);
+    state = _throw(engine, state, segment: 25, multiplier: 1);
+
+    final result = _endTurn(engine, state, 'c1');
+
+    expect(result.state.isComplete, isTrue);
+    expect(result.state.winnerCompetitorId, 'c1');
+    expect(result.state.competitors.single.score, 140);
+  });
+
   test('a tied final score completes as a draw', () {
     final competitors = [
       for (final id in ['c1', 'c2'])

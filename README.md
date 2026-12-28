@@ -1,4 +1,4 @@
-# DartLodge
+# Double Bull
 
 A **local-first**, open-source darts scoring and statistics app for Android and
 iOS, built with Flutter. Plays offline by default; statistics are computed by

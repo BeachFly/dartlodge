@@ -10,18 +10,26 @@ import 'dot_row_widget.dart';
 const _row1 = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11];
 const _row2 = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
+enum DartInputGridMode { fullBoard, doublesOnly, triplesOnly }
+
 class DartInputGridWidget extends StatelessWidget {
   const DartInputGridWidget({
     required this.onSegmentTapped,
     this.enabled = true,
+    this.mode = DartInputGridMode.fullBoard,
     super.key,
   });
 
   final void Function(String segment) onSegmentTapped;
   final bool enabled;
+  final DartInputGridMode mode;
 
   @override
   Widget build(BuildContext context) {
+    if (mode != DartInputGridMode.fullBoard) {
+      return _buildMultiplierGrid(context);
+    }
+
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     return Padding(
@@ -242,6 +250,139 @@ class DartInputGridWidget extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMultiplierGrid(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDouble = mode == DartInputGridMode.doublesOnly;
+    final prefix = isDouble ? 'D' : 'T';
+    final dots = isDouble ? 2 : 3;
+    final bgColor = isDouble ? cs.surfaceContainerLow : cs.surfaceContainer;
+    final textColor = cs.onSurfaceVariant;
+    final dotColor = AppTheme.boardAccent(context, darkAlpha: 0.7);
+
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: Column(
+        children: [
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(
+                  child: _NumberRow(
+                    numbers: _row1,
+                    prefix: prefix,
+                    dots: dots,
+                    bgColor: bgColor,
+                    textColor: textColor,
+                    dotColor: dotColor,
+                    onTap: onSegmentTapped,
+                    enabled: enabled,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Expanded(
+                  child: _NumberRow(
+                    numbers: _row2,
+                    prefix: prefix,
+                    dots: dots,
+                    bgColor: bgColor,
+                    textColor: textColor,
+                    dotColor: dotColor,
+                    onTap: onSegmentTapped,
+                    enabled: enabled,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 48,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: isDouble ? 2 : 1,
+                  child: _SpecialInputButton(
+                    label: 'MISS',
+                    semanticLabel: AppLocalizations.of(context).gameSegmentMiss,
+                    segment: 'MISS',
+                    bgColor: cs.surfaceContainerLowest,
+                    textColor: cs.onSurface,
+                    onSegmentTapped: onSegmentTapped,
+                    enabled: enabled,
+                  ),
+                ),
+                if (isDouble) ...[
+                  const SizedBox(width: 4),
+                  Expanded(
+                    flex: 3,
+                    child: _SpecialInputButton(
+                      label: '50 BULL',
+                      semanticLabel:
+                          AppLocalizations.of(context).gameSegmentDoubleBull,
+                      segment: 'DB',
+                      bgColor: cs.primaryFixed,
+                      textColor: AppColors.onPrimaryFixed,
+                      onSegmentTapped: onSegmentTapped,
+                      enabled: enabled,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpecialInputButton extends StatelessWidget {
+  const _SpecialInputButton({
+    required this.label,
+    required this.semanticLabel,
+    required this.segment,
+    required this.bgColor,
+    required this.textColor,
+    required this.onSegmentTapped,
+    required this.enabled,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final String segment;
+  final Color bgColor;
+  final Color textColor;
+  final void Function(String) onSegmentTapped;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel,
+      child: InkWell(
+        onTap: enabled ? () => onSegmentTapped(segment) : null,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+        splashColor: AppTheme.kineticSplashColor,
+        highlightColor: AppTheme.kineticSplashColor,
+        child: Container(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+          ),
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: AppTextStyles.segmentButton.copyWith(color: textColor),
+            ),
+          ),
+        ),
       ),
     );
   }

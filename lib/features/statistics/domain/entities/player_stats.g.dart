@@ -155,4 +155,5 @@ const _$GameTypeEnumMap = {
   GameType.bobs27: 'bobs27',
   GameType.checkoutPractice: 'checkoutPractice',
   GameType.countUp: 'countUp',
+  GameType.burmaRoad: 'burmaRoad',
 };

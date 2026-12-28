@@ -79,7 +79,7 @@ class BurmaRoadEngine implements GameEngine {
       return multiplier == 3 ? rawScore : 0;
     }
     if (target == '3 IN A BED') {
-      return (segment >= 1 && segment <= 20) ? rawScore : 0;
+      return (segment >= 1 && segment <= 20) || segment == 25 ? rawScore : 0;
     }
 
     final targetNum = int.tryParse(target);
@@ -102,7 +102,8 @@ class BurmaRoadEngine implements GameEngine {
   }
 
   static int? _numberForDart(String label) {
-    if (label == 'MISS' || label == 'SB' || label == 'DB') return null;
+    if (label == 'MISS') return null;
+    if (label == 'SB' || label == 'DB') return 25;
     final number = label.startsWith('D') || label.startsWith('T')
         ? int.tryParse(label.substring(1))
         : int.tryParse(label);

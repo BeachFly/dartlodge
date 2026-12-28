@@ -2,7 +2,9 @@ import 'package:dart_lodge/core/feedback/contact_email.dart';
 import 'package:dart_lodge/core/feedback/contact_us.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' as material_ui
+    show GlobalMaterialLocalizations;
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,12 +17,12 @@ void main() {
       expect(uri.scheme, 'mailto');
       expect(uri.path, kDartLodgeContactEmail);
       expect(uri.toString(),
-          'mailto:dartlodge@gmail.com?subject=DartLodge%20feedback%20(v1.2.3)');
+          'mailto:dartlodge@gmail.com?subject=Double%20Bull%20feedback%20(v1.2.3)');
     });
 
     test('omits the version when it is unknown', () {
       expect(contactMailtoUri().toString(),
-          'mailto:dartlodge@gmail.com?subject=DartLodge%20feedback');
+          'mailto:dartlodge@gmail.com?subject=Double%20Bull%20feedback');
     });
   });
 
@@ -44,19 +46,19 @@ void main() {
     });
 
     Future<void> tapWith(WidgetTester tester, UriLauncher launcher) async {
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('en'),
+      await tester.pumpWidget(flutter_material.MaterialApp(
+        locale: const flutter_material.Locale('en'),
         localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
+        ...material_ui.GlobalMaterialLocalizations.delegates,
       ],
         supportedLocales: kSupportedLocales,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
+        home: flutter_material.Scaffold(
+          body: flutter_material.Builder(
+            builder: (context) => flutter_material.TextButton(
               onPressed: () =>
                   openContactEmail(context, version: '1.0.0', launcher: launcher),
-              child: const Text('go'),
+              child: const flutter_material.Text('go'),
             ),
           ),
         ),

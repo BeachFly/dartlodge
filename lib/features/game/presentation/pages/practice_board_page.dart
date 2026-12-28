@@ -440,6 +440,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                             gs,
                             index,
                             effectiveTarget,
+                            burmaRoadTarget,
                             doublesOnly,
                           ),
                     showDarts: !cameraFirst,
@@ -502,6 +503,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                                     gs,
                                     index,
                                     effectiveTarget,
+                                    burmaRoadTarget,
                                     doublesOnly,
                                   ),
                             tapEmptySlots: !gs.isComplete && gs.turnActive,
@@ -515,6 +517,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                       child: PracticeInputButtonsWidget(
                         gameType: gs.gameType,
                         currentTarget: effectiveTarget,
+                        burmaRoadTarget: burmaRoadTarget,
                         doublesOnly: doublesOnly,
                         enabled:
                             !gs.isComplete &&
@@ -527,6 +530,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                     PracticeInputButtonsWidget(
                       gameType: gs.gameType,
                       currentTarget: effectiveTarget,
+                      burmaRoadTarget: burmaRoadTarget,
                       doublesOnly: doublesOnly,
                       enabled: !gs.isComplete && gs.dartsThrownInTurn < 3,
                       onDartThrown: (seg) => _notifier.processDart(seg),
@@ -569,13 +573,14 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   }
 
   /// Camera-first dart-indicator tap (#427): a thrown slot opens correction,
-  /// an empty slot opens manual entry for a dart the camera missed. Both open
-  /// the same full-board picker (#799).
+  /// an empty slot opens manual entry for a dart the camera missed. Both use
+  /// the same picker, restricted to the active Burma Road target.
   void _onSlotTapped(
     BuildContext context,
     GameState gs,
     int index,
     int? effectiveTarget,
+    String? burmaRoadTarget,
     bool doublesOnly,
   ) {
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
@@ -588,6 +593,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         title: l10n.gameCorrectDart(index + 1),
         gameType: gs.gameType,
         currentTarget: effectiveTarget,
+        burmaRoadTarget: burmaRoadTarget,
         doublesOnly: doublesOnly,
         requireActiveTurn: false,
         fullBoard: true,
@@ -600,6 +606,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         title: l10n.gameEnterDart,
         gameType: gs.gameType,
         currentTarget: effectiveTarget,
+        burmaRoadTarget: burmaRoadTarget,
         doublesOnly: doublesOnly,
         requireActiveTurn: true,
         fullBoard: true,
@@ -617,7 +624,8 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
 
   /// Manual-mode status-bar dart tap (#799): correct a recorded dart of the
   /// current turn with the picker live entry uses — the target bar (ATC /
-  /// Shanghai), the doubles bar (Bob's 27) or the board (Catch 40 / Checkout).
+  /// Shanghai), Burma Road's target keypad, the doubles bar (Bob's 27) or the
+  /// board (Catch 40 / Checkout).
   /// Stays available after the 3rd dart, until NEXT ROUND (#438 parity).
   ///
   /// The bar must offer the target that dart was thrown at, not the live one:
@@ -628,6 +636,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     GameState gs,
     int index,
     int? effectiveTarget,
+    String? burmaRoadTarget,
     bool doublesOnly,
   ) async {
     if (index >= gs.dartsThrownInTurn) return;
@@ -642,6 +651,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       title: l10n.gameCorrectDart(index + 1),
       gameType: gs.gameType,
       currentTarget: target,
+      burmaRoadTarget: burmaRoadTarget,
       doublesOnly: doublesOnly,
       requireActiveTurn: false,
       fullBoard: false,
@@ -658,12 +668,13 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   /// (allowed after the turn ends, before it is advanced — #438).
   ///
   /// [fullBoard] makes the sheet offer the full board picker instead of the
-  /// game's own bar — camera-first entry and correction (#500, #799).
+  /// game's own bar — except Burma Road, which stays target-restricted.
   void _showSegmentSheet(
     BuildContext context, {
     required String title,
     required GameType gameType,
     required int? currentTarget,
+    String? burmaRoadTarget,
     required bool doublesOnly,
     required bool requireActiveTurn,
     required bool fullBoard,
@@ -694,6 +705,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                   return PracticeInputButtonsWidget(
                     gameType: gameType,
                     currentTarget: currentTarget,
+                    burmaRoadTarget: burmaRoadTarget,
                     doublesOnly: doublesOnly,
                     enabled: active,
                     fullBoard: fullBoard,

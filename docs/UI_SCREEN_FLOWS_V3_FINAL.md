@@ -113,7 +113,7 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  DartLodge               ⚙ │  ← gear → Settings (AppHeader trailing)
+│  Double Bull             ⚙ │  ← gear → Settings (AppHeader trailing)
 ├─────────────────────────────┤
 │  [⊕ X01      301, 501, 701  →] │  ← vertical list of kinetic game cards
 │  [⊕ CRICKET  Strategic Play →] │    (80dp tall, full-width)

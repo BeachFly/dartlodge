@@ -2363,7 +2363,7 @@ final class GetGameResultUseCaseProvider
 }
 
 String _$getGameResultUseCaseHash() =>
-    r'dc95e14fbc7cc59d3f9be5522bd741ec318efcc8';
+    r'df67620992c295e80270fffc2363f09a79e55b2a';
 
 /// Persists the last-used [GameConfig] per game category ('x01' or 'cricket').
 /// Used by VariantSelectionPage to show a "Last Used" quick-start tile.

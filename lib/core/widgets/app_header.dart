@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -31,6 +32,7 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final accent = AppTheme.accentForeground(context);
     final isTitled = title != null;
 
     return Padding(
@@ -58,35 +60,44 @@ class AppHeader extends StatelessWidget {
                       letterSpacing: 1.5,
                     ),
                   )
-                // Two-tone brand wordmark matching the marketing landing page
-                // (#692): DART in brand neon, LODGE in the neutral on-surface
-                // colour (theme-adaptive — light text on dark, dark on light).
-                // One line, scaled down when the slot is too narrow: at large
-                // system text the word otherwise broke ("DARTLODG" / "E").
                 : FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text.rich(
-                      // Read as one word by screen readers despite the two
-                      // spans.
-                      semanticsLabel: 'DARTLODGE',
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'DART',
-                            style: TextStyle(color: cs.primaryFixed),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ExcludeSemantics(
+                          child: CustomPaint(
+                            size: const Size(36, 30),
+                            painter: _DoubleBullMarkPainter(
+                              first: accent,
+                              second: cs.onSurface,
+                            ),
                           ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text.rich(
+                          semanticsLabel: 'Double Bull',
                           TextSpan(
-                            text: 'LODGE',
-                            style: TextStyle(color: cs.onSurface),
+                            children: [
+                              TextSpan(
+                                text: 'DOUBLE ',
+                                style: TextStyle(color: accent),
+                              ),
+                              TextSpan(
+                                text: 'BULL',
+                                style: TextStyle(color: cs.onSurface),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      softWrap: false,
-                      style: AppTextStyles.headlineMedium.copyWith(
-                        letterSpacing: 1.5,
-                      ),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: AppTextStyles.headlineMedium.copyWith(
+                            fontSize: 30,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -95,4 +106,61 @@ class AppHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DoubleBullMarkPainter extends CustomPainter {
+  const _DoubleBullMarkPainter({
+    required this.first,
+    required this.second,
+  });
+
+  final Color first;
+  final Color second;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintHead(canvas, size, size.width * 0.28, first);
+    _paintHead(canvas, size, size.width * 0.72, second);
+  }
+
+  void _paintHead(Canvas canvas, Size size, double centerX, Color color) {
+    final scale = size.height / 30;
+    canvas.save();
+    canvas.scale(scale);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final detail = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final head = Path()
+      ..moveTo(centerX - 4, 8)
+      ..cubicTo(centerX - 7, 5, centerX - 10, 1, centerX - 10, 2)
+      ..lineTo(centerX - 8, 9)
+      ..lineTo(centerX - 6, 11)
+      ..lineTo(centerX - 7, 15)
+      ..quadraticBezierTo(centerX - 6, 22, centerX, 26)
+      ..quadraticBezierTo(centerX + 6, 22, centerX + 7, 15)
+      ..lineTo(centerX + 6, 11)
+      ..lineTo(centerX + 8, 9)
+      ..lineTo(centerX + 10, 2)
+      ..cubicTo(centerX + 10, 1, centerX + 7, 5, centerX + 4, 8);
+    canvas.drawPath(head, stroke);
+    canvas.drawCircle(Offset(centerX - 2, 15), 0.9, detail);
+    canvas.drawCircle(Offset(centerX + 2, 15), 0.9, detail);
+    canvas.drawLine(
+      Offset(centerX - 2.5, 21),
+      Offset(centerX + 2.5, 21),
+      stroke,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DoubleBullMarkPainter oldDelegate) =>
+      first != oldDelegate.first || second != oldDelegate.second;
 }

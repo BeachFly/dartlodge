@@ -1,4 +1,4 @@
-# DartLodge — Privacy Policy
+# Double Bull — Privacy Policy
 
 > This Markdown is the repo-readable source. The **published** version is
 > `web_extra/privacy.html`, deployed by `pages.yml` to
@@ -7,14 +7,14 @@
 
 **Effective date:** 2026-11-22
 
-DartLodge is a local-first, open-source darts scoring and statistics app. This
+Double Bull is a local-first, open-source darts scoring and statistics app. This
 policy explains what data the app handles and what (very little) leaves your
 device. It is written to be read, not to cover lawyers. If anything here is
 unclear, contact us (below).
 
 ## Summary
 
-- DartLodge has **no user accounts** and **no cloud sync**. Your games,
+- Double Bull has **no user accounts** and **no cloud sync**. Your games,
   players, statistics, and achievements stay **on your device**.
 - We **do not** show ads, run third-party analytics, or sell or share your data.
 - The **only** information that leaves your device by default is **anonymous
@@ -40,7 +40,7 @@ or using the app's own delete/clear functions, removes it.
 
 ## Crash and error diagnostics (Sentry)
 
-To keep the app stable, DartLodge sends **crash reports and unhandled error
+To keep the app stable, Double Bull sends **crash reports and unhandled error
 diagnostics** to [Sentry](https://sentry.io), a crash-reporting service. These
 reports may include:
 
@@ -56,7 +56,7 @@ images. We do not use them for advertising or profiling.
 by default; once you disable it the change takes effect the next time you open
 the app, after which no crash or error diagnostics are sent.
 
-DartLodge also includes an optional **"Report a Bug"** feature in Settings. If
+Double Bull also includes an optional **"Report a Bug"** feature in Settings. If
 you choose to use it, the description you type is sent to Sentry so we can
 investigate the problem. Please avoid including personal information in that
 text.
@@ -70,7 +70,7 @@ them beyond this window.
 
 ## Camera and auto-scoring (optional, beta)
 
-DartLodge includes an **optional, experimental (beta)** auto-scoring feature
+Double Bull includes an **optional, experimental (beta)** auto-scoring feature
 that uses your device camera to detect darts on the board. The detection model
 is still learning, and you can choose to help improve it. If you enable the
 feature:
@@ -100,12 +100,12 @@ train and improve the detection model. These saved images:
 
 ## Children
 
-DartLodge is not directed at children under 13 and does not knowingly collect
+Double Bull is not directed at children under 13 and does not knowingly collect
 personal information from children.
 
 ## Network access
 
-In normal use the app works fully offline. There is no DartLodge backend server
+In normal use the app works fully offline. There is no Double Bull backend server
 that your game data is sent to. The app contacts the network in exactly two
 cases:
 
@@ -121,7 +121,7 @@ cases:
 
 ## Open source
 
-DartLodge is open source. You can review exactly how data is handled in the
+Double Bull is open source. You can review exactly how data is handled in the
 source code, including the crash-reporting setup and the on-device-only capture
 pipeline.
 

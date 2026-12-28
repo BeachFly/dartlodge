@@ -75,6 +75,7 @@ Check the relevant spec before implementing. These are the source of truth.
 
 ```bash
 flutter create --platforms=web .                  # scaffolds web/ (index.html, manifest, icons)
+python tools/set-web-branding.py                  # sets the Double Bull web title and install name
 printf "import 'package:drift/wasm.dart';\n\nvoid main() {\n  WasmDatabase.workerMainForOpen();\n}\n" > web/drift_worker.dart
 ```
 
