@@ -325,17 +325,19 @@ class _BurmaRoadSummary extends StatelessWidget {
     if (lead == null) return const SizedBox.shrink();
 
     final endedEarly = result.endedEarly;
+    final isDraw = !endedEarly && !isSolo && winnerId == null;
     final totalHitsAllCompetitors =
         competitors.fold<int>(0, (sum, c) => sum + c.hits);
     final noHeadliner =
         endedEarly && (!isSolo || totalHitsAllCompetitors == 0);
+    final showNoWinner = noHeadliner || isDraw;
 
     final hero = PostGameHeroCard(
       badge: endedEarly ? l10n.summaryEndedEarly.toUpperCase() : null,
-      headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
+      headline: showNoWinner ? l10n.summaryNoWinner : lead.competitorName,
       subline: 'Burma Road',
       muted: endedEarly,
-      sideStats: noHeadliner
+      sideStats: showNoWinner
           ? const <PostGameHeroStat>[]
           : [
               PostGameHeroStat(

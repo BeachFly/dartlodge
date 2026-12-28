@@ -12,7 +12,8 @@ import 'simplified_dart_input_grid_widget.dart';
 /// place. Used wherever a full-board keypad is shown (#799): the in-board input
 /// on X01 and Count-up, Catch 40 / Checkout Practice live entry, and the
 /// correction and manual-entry sheets of every board except Cricket (which
-/// keeps its own target-scoped sheets).
+/// keeps its own target-scoped sheets). Burma Road uses the full board because
+/// any segment can score or affect its target.
 class ManualScoringInput extends ConsumerWidget {
   const ManualScoringInput({
     required this.onSegmentTapped,

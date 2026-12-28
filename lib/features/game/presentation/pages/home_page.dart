@@ -120,7 +120,13 @@ class _KineticGameCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.kineticCardDecoration(cs),
+      decoration: AppTheme.kineticCardDecoration(
+        surfaceContainerHigh: cs.surfaceContainerHigh,
+        surfaceContainerLow: cs.surfaceContainerLow,
+        outlineVariant: cs.outlineVariant,
+        scrim: cs.scrim,
+        isDark: cs.brightness == Brightness.dark,
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(

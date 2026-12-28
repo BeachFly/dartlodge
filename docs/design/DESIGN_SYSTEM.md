@@ -462,7 +462,7 @@ are not interchangeable when the intent differs.
 
 **Kinetic Homepage Game Card**
 - Height: 80dp
-- Background: `kineticCardDecoration(cs)` — 135° gradient from `cs.surfaceContainerHigh` @ 40% to `cs.surfaceContainerLow` @ 80%, 1px `cs.outlineVariant` @ 10% ghost border
+- Background: `kineticCardDecoration` — 135° gradient from the active theme's `surfaceContainerHigh` @ 40% to `surfaceContainerLow` @ 80%, 1px `outlineVariant` @ 10% ghost border
 - Border-radius: `radiusLarge` (16dp)
 - Icon container: 44×44dp, `radiusLarge`, `primaryFixed` @ 12% bg, 1px `primaryFixed` @ 25% border, icon 22dp
 - Label: uppercase, `label-md` + w700 + letterSpacing 0.5, `onSurface`

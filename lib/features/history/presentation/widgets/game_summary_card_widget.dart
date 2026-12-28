@@ -49,6 +49,8 @@ class GameSummaryCardWidget extends StatelessWidget {
         return 'Checkout Practice';
       case GameType.countUp:
         return 'Count-Up';
+      case GameType.burmaRoad:
+        return 'Burma Road';
     }
   }
 

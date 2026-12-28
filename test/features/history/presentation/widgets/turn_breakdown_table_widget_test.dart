@@ -97,6 +97,19 @@ LegTurnBreakdown _cricketTwoPlayer() => const LegTurnBreakdown(turns: [
       ),
     ]);
 
+const _burmaRoad = LegTurnBreakdown(turns: [
+  TurnRow(
+    round: 1,
+    competitorId: 'c1',
+    competitorName: 'Pia',
+    darts: ['T20', 'MISS', 'MISS'],
+    turnScore: 60,
+    targetLabel: '20',
+    runningTotal: 100,
+    targetCompleted: true,
+  ),
+]);
+
 /// Pumps the table on a [width] px wide phone (412 by default) inside the detail page's 16 px
 /// padding, in [locale] at [scale] text size.
 Future<void> _pumpPhone(
@@ -194,6 +207,22 @@ void main() {
     expect(find.text('Pia'), findsNWidgets(2));
     expect(find.text('Quinn'), findsOneWidget);
     expect(find.text('CHECKOUT'), findsOneWidget);
+  });
+
+  testWidgets('Burma Road history shows target, turn score, and total',
+      (tester) async {
+    await _pumpPhone(
+      tester,
+      gameType: GameType.burmaRoad,
+      breakdown: _burmaRoad,
+    );
+
+    expect(find.text('TARGET'), findsOneWidget);
+    expect(find.text('SCORE'), findsOneWidget);
+    expect(find.text('TOTAL'), findsOneWidget);
+    expect(find.text('T20'), findsOneWidget);
+    expect(find.text('60'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
   });
 
   group('phone width (412 px)', () {

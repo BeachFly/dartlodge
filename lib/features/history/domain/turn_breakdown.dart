@@ -1,6 +1,7 @@
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/utils/cricket_segment_utils.dart';
 import 'package:dart_lodge/features/game/domain/engines/base_game_engine.dart';
+import 'package:dart_lodge/features/game/domain/engines/burma_road_engine.dart';
 import 'package:dart_lodge/features/game/domain/engines/event_replay.dart';
 import 'package:dart_lodge/features/game/domain/engines/game_engine_factory.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
@@ -44,6 +45,7 @@ class TurnRow {
     this.bust = false,
     this.checkout = false,
     this.targetValue,
+    this.targetLabel,
     this.hitsOnTarget,
     this.runningTotal,
     this.targetCompleted,
@@ -74,6 +76,7 @@ class TurnRow {
   // Catch 40: target = 61..100, hits = same as darts.length, completed flag.
   // Shanghai: target = round, shanghai flag = single+double+triple of target.
   final int? targetValue;
+  final String? targetLabel;
   final int? hitsOnTarget;
   final int? runningTotal;
   final bool? targetCompleted;
@@ -226,7 +229,9 @@ class TurnBreakdownBuilder {
     // bare `GameCompleted`) still want their turn rows surfaced as
     // "leg 1". Without this flush, the per-attempt breakdown was invisible
     // on the History → game detail page (#343).
-    if (game.gameType == GameType.checkoutPractice && turns.isNotEmpty) {
+    if ((game.gameType == GameType.checkoutPractice ||
+            game.gameType == GameType.burmaRoad) &&
+        turns.isNotEmpty) {
       result[legNumber] = LegTurnBreakdown(turns: List.unmodifiable(turns));
     }
 
@@ -354,6 +359,26 @@ class TurnBreakdownBuilder {
           endingScore: ending,
           bust: bust,
           checkout: checkout,
+        );
+
+      case GameType.burmaRoad:
+        final target = BurmaRoadEngine.targetForRound(
+          openTurn.preState.burmaRoadTargets,
+          preComp?.practiceRound ?? 1,
+        );
+        final completed = BurmaRoadEngine.turnHitsTarget(
+          darts: darts,
+          target: target,
+        );
+        return TurnRow(
+          round: preComp?.practiceRound ?? round,
+          competitorId: openTurn.competitorId,
+          competitorName: competitorName,
+          darts: darts,
+          turnScore: (postComp?.score ?? 0) - (preComp?.score ?? 0),
+          targetLabel: target,
+          runningTotal: postComp?.score,
+          targetCompleted: completed,
         );
 
       case GameType.catch40:

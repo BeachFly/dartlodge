@@ -61,9 +61,11 @@ class VariantSelectionPage extends ConsumerWidget {
                 // behave identically.
                 onBack: () => Navigator.of(context).maybePop(),
                 trailing: IconButton(
-                  icon: Icon(Icons.settings,
-                      color: cs.onSurface,
-                      semanticLabel: AppLocalizations.of(context).settingsTitle),
+                  icon: Icon(
+                    Icons.settings,
+                    color: cs.onSurface,
+                    semanticLabel: AppLocalizations.of(context).settingsTitle,
+                  ),
                   tooltip: AppLocalizations.of(context).settingsTitle,
                   onPressed: () => context.push(GameRoutes.settings),
                 ),
@@ -90,7 +92,11 @@ class VariantSelectionPage extends ConsumerWidget {
     );
   }
 
-  List<Widget> _variantRows(BuildContext context, WidgetRef ref, GameConfig? selectedConfig) {
+  List<Widget> _variantRows(
+    BuildContext context,
+    WidgetRef ref,
+    GameConfig? selectedConfig,
+  ) {
     final variants = switch (category) {
       'x01' => _x01Variants(),
       'cricket' => _cricketVariants(),
@@ -103,155 +109,154 @@ class VariantSelectionPage extends ConsumerWidget {
     for (var i = 0; i < variants.length; i++) {
       if (i > 0) rows.add(const SizedBox(height: 12));
       final v = variants[i];
-      rows.add(_VariantRow(
-        title: v.label,
-        rulesSlug: v.rulesSlug,
-        isSelected: v.config != null && v.config == selectedConfig,
-        onTap: v.config == null
-            ? null
-            : () {
-                ref.read(gameSetupProvider.notifier).selectVariant(v.config!);
-                context.push(GameRoutes.playerSelection);
-              },
-      ));
+      rows.add(
+        _VariantRow(
+          title: v.label,
+          rulesSlug: v.rulesSlug,
+          isSelected: v.config != null && v.config == selectedConfig,
+          onTap: v.config == null
+              ? null
+              : () {
+                  ref.read(gameSetupProvider.notifier).selectVariant(v.config!);
+                  context.push(GameRoutes.playerSelection);
+                },
+        ),
+      );
     }
     return rows;
   }
 
   static List<_VariantEntry> _x01Variants() => const [
-        _VariantEntry(
-          label: '501',
-          rulesSlug: 'x01-501',
-          config: GameConfig.x01(
-            startingScore: 501,
-            inStrategy: 'straight',
-            outStrategy: 'double',
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: '301',
-          rulesSlug: 'x01-301',
-          config: GameConfig.x01(
-            startingScore: 301,
-            inStrategy: 'straight',
-            outStrategy: 'double',
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: '701',
-          rulesSlug: 'x01-701',
-          config: GameConfig.x01(
-            startingScore: 701,
-            inStrategy: 'straight',
-            outStrategy: 'double',
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: '901',
-          rulesSlug: 'x01-901',
-          config: GameConfig.x01(
-            startingScore: 901,
-            inStrategy: 'straight',
-            outStrategy: 'double',
-            legsToWin: 1,
-          ),
-        ),
-      ];
+    _VariantEntry(
+      label: '501',
+      rulesSlug: 'x01-501',
+      config: GameConfig.x01(
+        startingScore: 501,
+        inStrategy: 'straight',
+        outStrategy: 'double',
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: '301',
+      rulesSlug: 'x01-301',
+      config: GameConfig.x01(
+        startingScore: 301,
+        inStrategy: 'straight',
+        outStrategy: 'double',
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: '701',
+      rulesSlug: 'x01-701',
+      config: GameConfig.x01(
+        startingScore: 701,
+        inStrategy: 'straight',
+        outStrategy: 'double',
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: '901',
+      rulesSlug: 'x01-901',
+      config: GameConfig.x01(
+        startingScore: 901,
+        inStrategy: 'straight',
+        outStrategy: 'double',
+        legsToWin: 1,
+      ),
+    ),
+  ];
 
   static List<_VariantEntry> _cricketVariants() => [
-        _VariantEntry(
-          label: 'Standard',
-          rulesSlug: 'cricket-standard',
-          config: GameConfig.cricket(
-            scoring: 'standard',
-            numbers: GameConfigurationConstants.cricketNumbers,
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: 'No Score',
-          rulesSlug: 'cricket-no-score',
-          config: GameConfig.cricket(
-            scoring: 'no-score',
-            numbers: GameConfigurationConstants.cricketNumbers,
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: 'Cut Throat',
-          rulesSlug: 'cricket-cut-throat',
-          config: GameConfig.cricket(
-            scoring: 'cut-throat',
-            numbers: GameConfigurationConstants.cricketNumbers,
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: 'Random',
-          rulesSlug: 'cricket-random',
-          config: GameConfig.cricket(
-            scoring: 'standard',
-            targetMode: 'random',
-            numbers: GameConfigurationConstants.cricketNumbers,
-            legsToWin: 1,
-          ),
-        ),
-        _VariantEntry(
-          label: 'Crazy',
-          rulesSlug: 'cricket-crazy',
-          config: GameConfig.cricket(
-            scoring: 'standard',
-            targetMode: 'crazy',
-            numbers: GameConfigurationConstants.cricketNumbers,
-            legsToWin: 1,
-          ),
-        ),
-      ];
+    _VariantEntry(
+      label: 'Standard',
+      rulesSlug: 'cricket-standard',
+      config: GameConfig.cricket(
+        scoring: 'standard',
+        numbers: GameConfigurationConstants.cricketNumbers,
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: 'No Score',
+      rulesSlug: 'cricket-no-score',
+      config: GameConfig.cricket(
+        scoring: 'no-score',
+        numbers: GameConfigurationConstants.cricketNumbers,
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: 'Cut Throat',
+      rulesSlug: 'cricket-cut-throat',
+      config: GameConfig.cricket(
+        scoring: 'cut-throat',
+        numbers: GameConfigurationConstants.cricketNumbers,
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: 'Random',
+      rulesSlug: 'cricket-random',
+      config: GameConfig.cricket(
+        scoring: 'standard',
+        targetMode: 'random',
+        numbers: GameConfigurationConstants.cricketNumbers,
+        legsToWin: 1,
+      ),
+    ),
+    _VariantEntry(
+      label: 'Crazy',
+      rulesSlug: 'cricket-crazy',
+      config: GameConfig.cricket(
+        scoring: 'standard',
+        targetMode: 'crazy',
+        numbers: GameConfigurationConstants.cricketNumbers,
+        legsToWin: 1,
+      ),
+    ),
+  ];
 
   static List<_VariantEntry> _casualVariants() => const [
-        _VariantEntry(
-          label: 'Shanghai',
-          rulesSlug: 'practice-shanghai',
-          config: GameConfig.shanghai(),
-        ),
-        _VariantEntry(
-          label: 'Count-Up',
-          rulesSlug: 'practice-count-up',
-          config: GameConfig.countUp(
-            totalRounds: GameConfigurationConstants.countUpDefaultRounds,
-          ),
-        ),
-        _VariantEntry(
-          label: 'Burma Road',
-          config: GameConfig.burmaRoad(),
-        ),
-      ];
+    _VariantEntry(
+      label: 'Shanghai',
+      rulesSlug: 'practice-shanghai',
+      config: GameConfig.shanghai(),
+    ),
+    _VariantEntry(
+      label: 'Count-Up',
+      rulesSlug: 'practice-count-up',
+      config: GameConfig.countUp(
+        totalRounds: GameConfigurationConstants.countUpDefaultRounds,
+      ),
+    ),
+    _VariantEntry(label: 'Burma Road', config: GameConfig.burmaRoad()),
+  ];
 
   static List<_VariantEntry> _practiceVariants() => const [
-        _VariantEntry(
-          label: 'Around the Clock',
-          rulesSlug: 'practice-atc',
-          config: GameConfig.aroundTheClock(),
-        ),
-        _VariantEntry(
-          label: 'Catch 40',
-          rulesSlug: 'practice-catch40',
-          config: GameConfig.catch40(),
-        ),
-        _VariantEntry(
-          label: "Bob's 27",
-          rulesSlug: 'practice-bobs27',
-          config: GameConfig.bobs27(),
-        ),
-        _VariantEntry(
-          label: 'Checkout',
-          rulesSlug: 'practice-170-checkout',
-          config: GameConfig.checkoutPractice(),
-        ),
-      ];
+    _VariantEntry(
+      label: 'Around the Clock',
+      rulesSlug: 'practice-atc',
+      config: GameConfig.aroundTheClock(),
+    ),
+    _VariantEntry(
+      label: 'Catch 40',
+      rulesSlug: 'practice-catch40',
+      config: GameConfig.catch40(),
+    ),
+    _VariantEntry(
+      label: "Bob's 27",
+      rulesSlug: 'practice-bobs27',
+      config: GameConfig.bobs27(),
+    ),
+    _VariantEntry(
+      label: 'Checkout',
+      rulesSlug: 'practice-170-checkout',
+      config: GameConfig.checkoutPractice(),
+    ),
+  ];
 }
 
 // ── Page header ───────────────────────────────────────────────────────────────
@@ -262,12 +267,12 @@ class _PageHeader extends StatelessWidget {
   final String category;
 
   String _title(AppLocalizations l10n) => switch (category) {
-        'x01' => 'X01',
-        'cricket' => 'Cricket',
-        'casual' => l10n.homeCategoryCasual,
-        'practice' => l10n.homeCategoryPractice,
-        _ => category,
-      };
+    'x01' => 'X01',
+    'cricket' => 'Cricket',
+    'casual' => l10n.homeCategoryCasual,
+    'practice' => l10n.homeCategoryPractice,
+    _ => category,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -327,20 +332,22 @@ class _LastPlayedCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static BoxDecoration _cardDecoration(ColorScheme cs) => BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            cs.surfaceContainerHigh.withValues(alpha: 0.40),
-            cs.primaryFixed.withValues(alpha: 0.08),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(
-          color: cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderStrong),
-          width: 1,
-        ),
-      );
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        cs.surfaceContainerHigh.withValues(alpha: 0.40),
+        cs.primaryFixed.withValues(alpha: 0.08),
+      ],
+    ),
+    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+    border: Border.all(
+      color: cs.primaryFixed.withValues(
+        alpha: AppTheme.opacityGhostBorderStrong,
+      ),
+      width: 1,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -382,7 +389,9 @@ class _LastPlayedCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     _displayTitle,
-                    style: AppTextStyles.scoreSmall.copyWith(color: cs.onSurface),
+                    style: AppTextStyles.scoreSmall.copyWith(
+                      color: cs.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _MetadataRow(config: config),
@@ -396,13 +405,11 @@ class _LastPlayedCard extends StatelessWidget {
   }
 
   String get _displayTitle => config.maybeMap(
-        x01: (c) => '${c.startingScore}',
-        cricket: (c) => cricketVariantLabel(
-              scoring: c.scoring,
-              targetMode: c.targetMode,
-            ),
-        orElse: () => '',
-      );
+    x01: (c) => '${c.startingScore}',
+    cricket: (c) =>
+        cricketVariantLabel(scoring: c.scoring, targetMode: c.targetMode),
+    orElse: () => '',
+  );
 }
 
 class _MetadataRow extends StatelessWidget {
@@ -417,7 +424,10 @@ class _MetadataRow extends StatelessWidget {
       x01: (c) => [
         _MetaChip(label: l10n.setupChipIn, value: _strategyLabel(c.inStrategy)),
         const SizedBox(width: 16),
-        _MetaChip(label: l10n.setupChipOut, value: _strategyLabel(c.outStrategy)),
+        _MetaChip(
+          label: l10n.setupChipOut,
+          value: _strategyLabel(c.outStrategy),
+        ),
         const SizedBox(width: 16),
         _MetaChip(
           label: l10n.setupChipLegs,
@@ -445,10 +455,10 @@ class _MetadataRow extends StatelessWidget {
   }
 
   static String _strategyLabel(String strategy) => switch (strategy) {
-        'double' => 'Double',
-        'master' => 'Master',
-        _ => 'Straight',
-      };
+    'double' => 'Double',
+    'master' => 'Master',
+    _ => 'Straight',
+  };
 }
 
 class _MetaChip extends StatelessWidget {
@@ -496,6 +506,13 @@ class _VariantRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
+    final cardDecoration = AppTheme.kineticCardDecoration(
+      surfaceContainerHigh: cs.surfaceContainerHigh,
+      surfaceContainerLow: cs.surfaceContainerLow,
+      outlineVariant: cs.outlineVariant,
+      scrim: cs.scrim,
+      isDark: cs.brightness == Brightness.dark,
+    );
 
     final row = Semantics(
       label: title,
@@ -511,12 +528,12 @@ class _VariantRow extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 64),
             decoration: isSelected
-                ? AppTheme.kineticCardDecoration(cs).copyWith(
+                ? cardDecoration.copyWith(
                     border: Border(
                       left: BorderSide(color: cs.primaryFixed, width: 4),
                     ),
                   )
-                : AppTheme.kineticCardDecoration(cs),
+                : cardDecoration,
             padding: const EdgeInsets.fromLTRB(32, 20, 16, 20),
             child: Row(
               children: [
@@ -557,11 +574,7 @@ class _VariantRow extends StatelessWidget {
 // ── Data model ────────────────────────────────────────────────────────────────
 
 class _VariantEntry {
-  const _VariantEntry({
-    required this.label,
-    this.config,
-    this.rulesSlug,
-  });
+  const _VariantEntry({required this.label, this.config, this.rulesSlug});
 
   final String label;
   final GameConfig? config;

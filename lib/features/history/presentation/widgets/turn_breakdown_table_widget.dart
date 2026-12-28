@@ -112,6 +112,14 @@ class _TurnTable extends StatelessWidget {
           l10n.historyColScore,
           l10n.historyColTotal,
         ];
+      case GameType.burmaRoad:
+        return [
+          l10n.historyColRound,
+          l10n.historyColTarget,
+          l10n.historyColDarts,
+          l10n.historyColScore,
+          l10n.historyColTotal,
+        ];
       case GameType.aroundTheClock:
         return [l10n.historyColRound, l10n.historyColDarts, l10n.historyColScore];
     }
@@ -247,6 +255,14 @@ class _TurnTable extends StatelessWidget {
           txt(StatFormatter.fmtInt(row.turnScore)),
           txt(StatFormatter.fmtInt(row.runningTotal)),
         ];
+      case GameType.burmaRoad:
+        return [
+          txt(StatFormatter.fmtInt(row.round)),
+          txt(row.targetLabel ?? StatFormatter.fmtInt(row.targetValue)),
+          dartsCell(),
+          txt(StatFormatter.fmtInt(row.turnScore)),
+          txt(StatFormatter.fmtInt(row.runningTotal)),
+        ];
       case GameType.aroundTheClock:
         return [
           txt(StatFormatter.fmtInt(row.round)),
@@ -278,6 +294,7 @@ class _TurnTable extends StatelessWidget {
         return (darts: 2, wideText: null);
       case GameType.shanghai:
       case GameType.countUp:
+      case GameType.burmaRoad:
         return (darts: 1, wideText: null);
       case GameType.aroundTheClock:
         return (darts: 1, wideText: null); // unused — ATC uses _AtcSegmentTable

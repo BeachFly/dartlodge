@@ -10,7 +10,8 @@ enum GameType {
   catch40,
   bobs27,
   checkoutPractice,
-  countUp;
+  countUp,
+  burmaRoad;
 
   /// Maximum number of players allowed for this game type, or null if unlimited.
   /// Exhaustive over every enum case so that adding a new GameType is a
@@ -24,6 +25,7 @@ enum GameType {
         GameType.bobs27 => 1,
         GameType.checkoutPractice => 1,
         GameType.countUp => 6,
+        GameType.burmaRoad => null,
       };
 }
 

@@ -1487,9 +1487,9 @@ class PlayerStatsAssembler {
               case GameType.x01:
               case GameType.cricket:
               case GameType.countUp:
-                // Not practice game types — should be unreachable given the
-                // isPracticeGame gate, but kept explicit to satisfy the
-                // exhaustive switch.
+              case GameType.burmaRoad:
+                // No practice trend projection is defined for these types;
+                // the `isPracticeGame` gate keeps them out of this branch.
                 practiceScore = null;
             }
           }

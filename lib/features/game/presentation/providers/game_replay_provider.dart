@@ -20,6 +20,7 @@ Future<GameState?> loadedGameState(Ref ref, String gameId) async {
   final engines = {
     GameType.x01: ref.read(x01EngineProvider),
     GameType.cricket: ref.read(cricketEngineProvider),
+    GameType.burmaRoad: ref.read(burmaRoadEngineProvider),
     GameType.aroundTheClock: ref.read(aroundTheClockEngineProvider),
     GameType.bobs27: ref.read(bobs27EngineProvider),
     GameType.shanghai: ref.read(shanghaiEngineProvider),

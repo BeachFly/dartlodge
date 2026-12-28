@@ -22,7 +22,7 @@ import '../widgets/shanghai_summary_widget.dart';
 /// Maps a game type name (e.g. `GameType.x01.name`) to the variant-selection
 /// category route segment used by `/game/variant-selection/:category`.
 ///
-/// Categories: `x01`, `cricket`, `casual` (shanghai, count-up), `practice`
+/// Categories: `x01`, `cricket`, `casual` (Shanghai, Count-Up, Burma Road), `practice`
 /// (around-the-clock, catch40, bobs27, checkoutPractice). Drives the
 /// PLAY AGAIN button's replay-category target.
 @visibleForTesting
@@ -30,7 +30,8 @@ String categoryForGameType(String gameTypeName) {
   if (gameTypeName == GameType.x01.name) return 'x01';
   if (gameTypeName == GameType.cricket.name) return 'cricket';
   if (gameTypeName == GameType.shanghai.name ||
-      gameTypeName == GameType.countUp.name) {
+      gameTypeName == GameType.countUp.name ||
+      gameTypeName == GameType.burmaRoad.name) {
     return 'casual';
   }
   return 'practice';

@@ -13,10 +13,7 @@ import 'package:dart_lodge/features/game/presentation/widgets/config_stepper_wid
 /// Returns the updated [GameConfig] via [Navigator.pop] on Apply, or null on
 /// discard (swipe dismiss / barrier tap).
 class GameConfigPanel extends StatefulWidget {
-  const GameConfigPanel({
-    super.key,
-    required this.initialConfig,
-  });
+  const GameConfigPanel({super.key, required this.initialConfig});
 
   final GameConfig initialConfig;
 
@@ -41,10 +38,10 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       x01: (c) => c.startingScore,
       orElse: () => null,
     );
-    _customScore =
-        (x01Score != null && _isCustomScore(x01Score)) ? x01Score : 1001;
-    _customScoreController =
-        TextEditingController(text: '$_customScore');
+    _customScore = (x01Score != null && _isCustomScore(x01Score))
+        ? x01Score
+        : 1001;
+    _customScoreController = TextEditingController(text: '$_customScore');
   }
 
   @override
@@ -84,8 +81,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                     height: 6,
                     decoration: BoxDecoration(
                       color: cs.outlineVariant.withValues(alpha: 0.4),
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radiusFull),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusFull),
                     ),
                   ),
                 ),
@@ -126,11 +122,11 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                 backgroundColor: cs.primaryFixed,
                 foregroundColor: AppColors.onPrimaryFixed,
                 disabledBackgroundColor: cs.surfaceContainerLow,
-                disabledForegroundColor:
-                    cs.onSurfaceVariant.withValues(alpha: AppTheme.opacityDisabled),
+                disabledForegroundColor: cs.onSurfaceVariant.withValues(
+                  alpha: AppTheme.opacityDisabled,
+                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppTheme.radiusXLarge),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
                 ),
               ),
               child: Text(l10n.setupApply),
@@ -171,13 +167,11 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                   // Restore the last custom score and sync the text field.
                   _customScoreController.text = '$_customScore';
                   setState(
-                    () => _draftConfig =
-                        c.copyWith(startingScore: _customScore),
+                    () =>
+                        _draftConfig = c.copyWith(startingScore: _customScore),
                   );
                 } else {
-                  setState(
-                    () => _draftConfig = c.copyWith(startingScore: v),
-                  );
+                  setState(() => _draftConfig = c.copyWith(startingScore: v));
                 }
               },
             ),
@@ -187,9 +181,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                 controller: _customScoreController,
                 onChanged: (v) {
                   _customScore = v;
-                  setState(
-                    () => _draftConfig = c.copyWith(startingScore: v),
-                  );
+                  setState(() => _draftConfig = c.copyWith(startingScore: v));
                 },
               ),
             ],
@@ -245,12 +237,10 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                   incrementSemanticLabel: l10n.setupLegsIncrement,
                   decrementSemanticLabel: l10n.setupLegsDecrement,
                   onDecrement: () => setState(
-                    () =>
-                        _draftConfig = c.copyWith(legsToWin: c.legsToWin - 1),
+                    () => _draftConfig = c.copyWith(legsToWin: c.legsToWin - 1),
                   ),
                   onIncrement: () => setState(
-                    () =>
-                        _draftConfig = c.copyWith(legsToWin: c.legsToWin + 1),
+                    () => _draftConfig = c.copyWith(legsToWin: c.legsToWin + 1),
                   ),
                 ),
               ),
@@ -311,12 +301,10 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                   incrementSemanticLabel: l10n.setupLegsIncrement,
                   decrementSemanticLabel: l10n.setupLegsDecrement,
                   onDecrement: () => setState(
-                    () => _draftConfig =
-                        c.copyWith(legsToWin: c.legsToWin - 1),
+                    () => _draftConfig = c.copyWith(legsToWin: c.legsToWin - 1),
                   ),
                   onIncrement: () => setState(
-                    () => _draftConfig =
-                        c.copyWith(legsToWin: c.legsToWin + 1),
+                    () => _draftConfig = c.copyWith(legsToWin: c.legsToWin + 1),
                   ),
                 ),
               ),
@@ -328,7 +316,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   }
 
   List<Widget> _buildAroundTheClockFields(
-      AppLocalizations l10n, AroundTheClockGameConfig c) {
+    AppLocalizations l10n,
+    AroundTheClockGameConfig c,
+  ) {
     return [
       _FieldSection(
         label: l10n.setupSectionVariant,
@@ -344,7 +334,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   }
 
   List<Widget> _buildCheckoutPracticeFields(
-      AppLocalizations l10n, CheckoutPracticeGameConfig c) {
+    AppLocalizations l10n,
+    CheckoutPracticeGameConfig c,
+  ) {
     return [
       // Target mode (#636): fixed value / random range / progressive pyramid.
       _FieldSection(
@@ -432,99 +424,104 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   }
 
   List<Widget> _buildBurmaRoadFields(
-    AppLocalizations l10n, BurmaRoadGameConfig c) {
-  final previewTargets = buildBurmaRoadTargets(
-    direction: c.direction,
-    numbers: c.numbers,
-    includeDoubles: c.includeDoubles,
-    includeTriples: c.includeTriples,
-    includeThreeInABed: c.includeThreeInABed,
-    includeBull: c.includeBull,
-  );
+    AppLocalizations l10n,
+    BurmaRoadGameConfig c,
+  ) {
+    final previewTargets = buildBurmaRoadTargets(
+      direction: c.direction,
+      numbers: c.numbers,
+      includeDoubles: c.includeDoubles,
+      includeTriples: c.includeTriples,
+      includeThreeInABed: c.includeThreeInABed,
+      includeBull: c.includeBull,
+    );
 
-  return [
-    _FieldSection(
-      label: 'ORDER',
-      child: _SegmentedOptionGroup<String>(
-        values: const ['topDown', 'bottomUp'],
-        labels: const ['20 → BULL (TOP DOWN)', '15 → BULL (BOTTOM UP)'],
-        selected: c.direction,
-        onSelected: (v) =>
-            setState(() => _draftConfig = c.copyWith(direction: v)),
+    return [
+      _FieldSection(
+        label: 'ORDER',
+        child: _SegmentedOptionGroup<String>(
+          values: const ['topDown', 'bottomUp'],
+          labels: const ['HIGH TO LOW', 'LOW TO HIGH'],
+          selected: c.direction,
+          onSelected: (v) =>
+              setState(() => _draftConfig = c.copyWith(direction: v)),
+        ),
       ),
-    ),
-    const SizedBox(height: AppSpacing.space4),
-    _FieldSection(
-      label: 'NUMBERS',
-      child: Wrap(
-        spacing: AppSpacing.space2,
-        runSpacing: AppSpacing.space2,
-        children: [
-          for (final num in const [20, 19, 18, 17, 16, 15])
+      const SizedBox(height: AppSpacing.space4),
+      _FieldSection(
+        label: 'NUMBERS',
+        child: Wrap(
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
+          children: [
+            for (final num in List.generate(20, (index) => 20 - index))
+              FilterChip(
+                label: Text('$num'),
+                selected: c.numbers.contains(num),
+                onSelected: (selected) {
+                  final updated = List<int>.from(c.numbers);
+                  if (selected) {
+                    updated.add(num);
+                  } else if (updated.length > 1) {
+                    updated.remove(num);
+                  }
+                  setState(() => _draftConfig = c.copyWith(numbers: updated));
+                },
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpacing.space4),
+      _FieldSection(
+        label: 'SPECIAL TARGETS',
+        child: Wrap(
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
+          children: [
             FilterChip(
-              label: Text('$num'),
-              selected: c.numbers.contains(num),
-              onSelected: (selected) {
-                final updated = List<int>.from(c.numbers);
-                if (selected) {
-                  updated.add(num);
-                } else if (updated.length > 1) {
-                  updated.remove(num);
-                }
-                setState(() => _draftConfig = c.copyWith(numbers: updated));
-              },
+              label: const Text('Doubles'),
+              selected: c.includeDoubles,
+              onSelected: (v) =>
+                  setState(() => _draftConfig = c.copyWith(includeDoubles: v)),
             ),
-        ],
-      ),
-    ),
-    const SizedBox(height: AppSpacing.space4),
-    _FieldSection(
-      label: 'SPECIAL TARGETS',
-      child: Wrap(
-        spacing: AppSpacing.space2,
-        runSpacing: AppSpacing.space2,
-        children: [
-          FilterChip(
-            label: const Text('Doubles'),
-            selected: c.includeDoubles,
-            onSelected: (v) => setState(
-                () => _draftConfig = c.copyWith(includeDoubles: v)),
-          ),
-          FilterChip(
-            label: const Text('Triples'),
-            selected: c.includeTriples,
-            onSelected: (v) => setState(
-                () => _draftConfig = c.copyWith(includeTriples: v)),
-          ),
-          FilterChip(
-            label: const Text('3 in a Bed'),
-            selected: c.includeThreeInABed,
-            onSelected: (v) => setState(
-                () => _draftConfig = c.copyWith(includeThreeInABed: v)),
-          ),
-          FilterChip(
-            label: const Text('Bull'),
-            selected: c.includeBull,
-            onSelected: (v) =>
-                setState(() => _draftConfig = c.copyWith(includeBull: v)),
-          ),
-        ],
-      ),
-    ),
-    const SizedBox(height: AppSpacing.space4),
-    _FieldSection(
-      label: 'ROUND SEQUENCE (${previewTargets.length} ROUNDS)',
-      child: Text(
-        previewTargets.join(' → '),
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            FilterChip(
+              label: const Text('Triples'),
+              selected: c.includeTriples,
+              onSelected: (v) =>
+                  setState(() => _draftConfig = c.copyWith(includeTriples: v)),
             ),
+            FilterChip(
+              label: const Text('3 in a Bed'),
+              selected: c.includeThreeInABed,
+              onSelected: (v) => setState(
+                () => _draftConfig = c.copyWith(includeThreeInABed: v),
+              ),
+            ),
+            FilterChip(
+              label: const Text('Bull'),
+              selected: c.includeBull,
+              onSelected: (v) =>
+                  setState(() => _draftConfig = c.copyWith(includeBull: v)),
+            ),
+          ],
+        ),
       ),
-    ),
-  ];
-}
+      const SizedBox(height: AppSpacing.space4),
+      _FieldSection(
+        label: 'ROUND SEQUENCE (${previewTargets.length} ROUNDS)',
+        child: Text(
+          previewTargets.join(' → '),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
+    ];
+  }
 
-  List<Widget> _buildShanghaiFields(AppLocalizations l10n, ShanghaiGameConfig c) {
+  List<Widget> _buildShanghaiFields(
+    AppLocalizations l10n,
+    ShanghaiGameConfig c,
+  ) {
     return [
       _FieldSection(
         label: l10n.setupSectionRounds,
@@ -537,7 +534,8 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
           // number above 20, so the list stops at 20. A draft that still
           // carries more rounds shows 20, because `DropdownButton` asserts
           // when its value is not one of its items.
-          value: c.totalRounds >
+          value:
+              c.totalRounds >
                   GameConfigurationConstants.shanghaiAllowedRounds.last
               ? GameConfigurationConstants.shanghaiAllowedRounds.last
               : c.totalRounds,
@@ -634,7 +632,9 @@ class _SegmentedOptionGroup<T> extends StatelessWidget {
                       : Colors.transparent,
                   child: InkWell(
                     onTap: () => onSelected(values[i]),
-                    splashColor: cs.primaryFixed.withValues(alpha: AppTheme.opacityKineticIconBackground),
+                    splashColor: cs.primaryFixed.withValues(
+                      alpha: AppTheme.opacityKineticIconBackground,
+                    ),
                     highlightColor: cs.primaryFixed.withValues(alpha: 0.08),
                     child: SizedBox(
                       height: 48,
@@ -676,7 +676,9 @@ class _StepperContainer extends StatelessWidget {
         color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
         border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
+          color: cs.outlineVariant.withValues(
+            alpha: AppTheme.opacityGhostBorderLight,
+          ),
         ),
       ),
       child: Center(child: child),
@@ -685,10 +687,7 @@ class _StepperContainer extends StatelessWidget {
 }
 
 class _CustomScoreField extends StatelessWidget {
-  const _CustomScoreField({
-    required this.controller,
-    required this.onChanged,
-  });
+  const _CustomScoreField({required this.controller, required this.onChanged});
 
   final TextEditingController controller;
   final ValueChanged<int> onChanged;
@@ -706,7 +705,9 @@ class _CustomScoreField extends StatelessWidget {
         color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
+          color: cs.outlineVariant.withValues(
+            alpha: AppTheme.opacityGhostBorderLight,
+          ),
         ),
       ),
       child: TextField(
@@ -751,7 +752,9 @@ class _RoundsDropdown extends StatelessWidget {
         color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
         border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
+          color: cs.outlineVariant.withValues(
+            alpha: AppTheme.opacityGhostBorderLight,
+          ),
         ),
       ),
       child: DropdownButtonHideUnderline(

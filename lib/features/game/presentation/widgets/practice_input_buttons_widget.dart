@@ -48,7 +48,8 @@ class PracticeInputButtonsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (fullBoard ||
         gameType == GameType.catch40 ||
-        gameType == GameType.checkoutPractice) {
+        gameType == GameType.checkoutPractice ||
+        gameType == GameType.burmaRoad) {
       return ManualScoringInput(
         onSegmentTapped: onDartThrown,
         enabled: enabled,

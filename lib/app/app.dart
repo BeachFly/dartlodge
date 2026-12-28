@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' as material_ui
+    show GlobalMaterialLocalizations, ScaffoldMessenger, ScaffoldMessengerState;
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../core/persistence/database_provider.dart';
 import '../core/utils/app_theme.dart';
@@ -17,7 +19,19 @@ import 'app_router.dart';
 
 /// App-level messenger for the achievement-unlock toasts (#527) — stable across
 /// rebuilds, so the notification host can show snackbars regardless of route.
-final _achievementMessengerKey = GlobalKey<ScaffoldMessengerState>();
+final _achievementMessengerKey =
+    GlobalKey<material_ui.ScaffoldMessengerState>();
+
+const _appLocalizationsDelegates = [
+  ...AppLocalizations.localizationsDelegates,
+  ...material_ui.GlobalMaterialLocalizations.delegates,
+];
+
+Widget _withMaterialUiScaffoldMessenger(Widget? child) =>
+    material_ui.ScaffoldMessenger(
+      key: _achievementMessengerKey,
+      child: child ?? const SizedBox.shrink(),
+    );
 
 class DartsApp extends ConsumerWidget {
   const DartsApp({super.key});
@@ -57,28 +71,26 @@ class DartsApp extends ConsumerWidget {
         return MaterialApp.router(
           title: 'DartLodge',
           debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: _achievementMessengerKey,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: themeMode,
           locale: locale,
           supportedLocales: kSupportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: _appLocalizationsDelegates,
           localeResolutionCallback: resolveAppLocale,
           routerConfig: router,
-          // The host (below MaterialApp → has Localizations + ScaffoldMessenger)
-          // listens to the achievement watcher, which also activates the
-          // keepAlive watcher for the app lifetime (#525/#527).
-          builder: (context, child) => AchievementNotificationHost(
-            messengerKey: _achievementMessengerKey,
-            // The toast's "View" action. The host sits above the router's
-            // navigator, so it navigates through the router itself.
-            onViewAchievements: (playerId) =>
-                router.push(GameRoutes.achievements(playerId)),
-            // Nested host (#715): kicks off the one-time launch check for an OTA
-            // auto-scorer model update (gated on the master switch + unmetered).
-            child: AutoScorerModelUpdateHost(
-              child: child ?? const SizedBox.shrink(),
+          // The host listens to achievements for the app lifetime (#525/#527)
+          // and uses the same material_ui messenger as the routed screens.
+          builder: (context, child) => _withMaterialUiScaffoldMessenger(
+            AchievementNotificationHost(
+              messengerKey: _achievementMessengerKey,
+              onViewAchievements: (playerId) =>
+                  router.push(GameRoutes.achievements(playerId)),
+              // Nested host (#715): kicks off the one-time launch check for an OTA
+              // auto-scorer model update (gated on the master switch + unmetered).
+              child: AutoScorerModelUpdateHost(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );
@@ -103,7 +115,9 @@ class _BootstrapApp extends StatelessWidget {
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       supportedLocales: kSupportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: _appLocalizationsDelegates,
+      builder: (context, child) =>
+          _withMaterialUiScaffoldMessenger(child),
       home: child,
     );
   }

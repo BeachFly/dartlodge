@@ -1,6 +1,7 @@
 // Process Practice Dart Use Case
 // Business logic for handling a dart throw event in practice game types
-// (Around the Clock, Bob's 27, Shanghai, Catch 40, Checkout Practice).
+// (Around the Clock, Bob's 27, Shanghai, Catch 40, Checkout Practice,
+// Burma Road).
 // Uses the abstract GameEngine interface — no TurnEnded/TurnStarted wrapping.
 
 import '../entities/game_event.dart';

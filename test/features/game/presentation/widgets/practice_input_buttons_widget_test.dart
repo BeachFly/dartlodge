@@ -180,6 +180,7 @@ void main() {
       expect(find.text('S-19'), findsOneWidget);
       expect(find.bySemanticsLabel('Single 1'), findsNothing);
     });
+
   });
 
   // #799: every full-board picker follows the Simplified scoring keypad

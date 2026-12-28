@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/core/sound/sound_cue.dart';
@@ -29,18 +30,25 @@ class _FakeWatcher extends AchievementWatcher {
   Stream<List<UnlockedAchievement>> build() => _stream;
 }
 
-UnlockedAchievement _unlock(String id,
-        {String playerId = 'p1', String playerName = 'Sam'}) =>
-    UnlockedAchievement(
-      achievement: kAchievements.firstWhere((a) => a.id == id),
-      playerId: playerId,
-      playerName: playerName,
-    );
+UnlockedAchievement _unlock(
+  String id, {
+  String playerId = 'p1',
+  String playerName = 'Sam',
+}) => UnlockedAchievement(
+  achievement: kAchievements.firstWhere((a) => a.id == id),
+  playerId: playerId,
+  playerName: playerName,
+);
+
+Future<void> _flushFontUpdates(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  await tester.pump();
+}
 
 void main() {
   late StreamController<List<UnlockedAchievement>> controller;
   late _SpySoundPort sound;
-  final messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final messengerKey = GlobalKey<material_ui.ScaffoldMessengerState>();
 
   late List<String> viewed;
 
@@ -51,45 +59,56 @@ void main() {
   });
   tearDown(() => controller.close());
 
-  Future<void> pump(WidgetTester tester,
-          {bool withViewAction = true, Locale locale = const Locale('en')}) =>
-      tester.pumpWidget(ProviderScope(
-        overrides: [
-          achievementWatcherProvider.overrideWith(() => _FakeWatcher(controller.stream)),
-          soundPortProvider.overrideWith((ref) => sound),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
+  Future<void> pump(
+    WidgetTester tester, {
+    bool withViewAction = true,
+    Locale locale = const Locale('en'),
+  }) => tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        achievementWatcherProvider.overrideWith(
+          () => _FakeWatcher(controller.stream),
+        ),
+        soundPortProvider.overrideWith((ref) => sound),
       ],
-          supportedLocales: kSupportedLocales,
-          locale: locale,
-          theme: AppTheme.light(),
-          scaffoldMessengerKey: messengerKey,
-          home: const Scaffold(body: SizedBox.shrink()),
-          builder: (context, child) => AchievementNotificationHost(
+      child: MaterialApp(
+        localizationsDelegates: [
+          ...AppLocalizations.localizationsDelegates,
+          ...material_ui.GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: kSupportedLocales,
+        locale: locale,
+        theme: AppTheme.light(),
+        home: const material_ui.Scaffold(body: SizedBox.shrink()),
+        builder: (context, child) => material_ui.ScaffoldMessenger(
+          key: messengerKey,
+          child: AchievementNotificationHost(
             messengerKey: messengerKey,
             onViewAchievements: withViewAction ? viewed.add : null,
             child: child ?? const SizedBox.shrink(),
           ),
         ),
-      ));
+      ),
+    ),
+  );
 
-  testWidgets('a single unlock shows a toast and plays the sound once',
-      (tester) async {
+  testWidgets('a single unlock shows a toast and plays the sound once', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add([_unlock('first_180')]);
     await tester.pump(); // process the listener
     await tester.pump(); // let the SnackBar animate in
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(material_ui.SnackBar), findsOneWidget);
     expect(find.textContaining('First 180'), findsOneWidget);
     expect(sound.cues, [SoundCue.achievementUnlock]);
+    await _flushFontUpdates(tester);
   });
 
-  testWidgets('a single unlock names the player and the achievement',
-      (tester) async {
+  testWidgets('a single unlock names the player and the achievement', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add([_unlock('first_180')]);
     await tester.pump();
@@ -98,8 +117,7 @@ void main() {
     expect(find.text('🏆 Sam unlocked First 180'), findsOneWidget);
   });
 
-  testWidgets('several unlocks for one player share one toast',
-      (tester) async {
+  testWidgets('several unlocks for one player share one toast', (tester) async {
     await pump(tester);
     controller.add([
       _unlock('first_180'),
@@ -110,19 +128,22 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('🏆 Sam unlocked 3 achievements: '
-          'First 180, First Win, Nine-Darter'),
+      find.text(
+        '🏆 Sam unlocked 3 achievements: '
+        'First 180, First Win, Nine-Darter',
+      ),
       findsOneWidget,
     );
     // Nothing else queued behind it.
     messengerKey.currentState!.hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(material_ui.SnackBar), findsNothing);
     expect(sound.cues, [SoundCue.achievementUnlock]);
   });
 
-  testWidgets('unlocks for two players queue one toast each, sound once',
-      (tester) async {
+  testWidgets('unlocks for two players queue one toast each, sound once', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add([
       _unlock('first_180'),
@@ -133,8 +154,10 @@ void main() {
     await tester.pump();
 
     // ScaffoldMessenger shows one at a time; the first player's is visible.
-    expect(find.text('🏆 Sam unlocked 2 achievements: First 180, First Win'),
-        findsOneWidget);
+    expect(
+      find.text('🏆 Sam unlocked 2 achievements: First 180, First Win'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Alex'), findsNothing);
     expect(sound.cues, [SoundCue.achievementUnlock]);
 
@@ -149,43 +172,49 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('View opens the achievements of the player the toast names',
-      (tester) async {
+  testWidgets('View opens the achievements of the player the toast names', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add([_unlock('big_fish', playerId: 'p2', playerName: 'Alex')]);
     await tester.pump();
     await tester.pump();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(SnackBarAction, 'View'));
+    await tester.tap(find.widgetWithText(material_ui.SnackBarAction, 'View'));
     await tester.pumpAndSettle();
     expect(viewed, ['p2']);
-    expect(find.byType(SnackBar), findsNothing); // the action dismisses it
+    expect(
+      find.byType(material_ui.SnackBar),
+      findsNothing,
+    ); // the action dismisses it
   });
 
-  testWidgets('a toast with the View action still dismisses itself',
-      (tester) async {
+  testWidgets('a toast with the View action still dismisses itself', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add([_unlock('first_180')]);
     await tester.pump();
     await tester.pump();
-    expect(find.byType(SnackBarAction), findsOneWidget);
+    expect(find.byType(material_ui.SnackBarAction), findsOneWidget);
     await tester.pumpAndSettle(); // entrance done; the dismiss timer starts
 
     await tester.pump(AchievementNotificationHost.toastDuration);
     await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(material_ui.SnackBar), findsNothing);
   });
 
-  testWidgets('without a View callback the toast has no action',
-      (tester) async {
+  testWidgets('without a View callback the toast has no action', (
+    tester,
+  ) async {
     await pump(tester, withViewAction: false);
     controller.add([_unlock('first_180')]);
     await tester.pump();
     await tester.pump();
 
     expect(find.text('🏆 Sam unlocked First 180'), findsOneWidget);
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(material_ui.SnackBarAction), findsNothing);
     messengerKey.currentState!.hideCurrentSnackBar();
     await tester.pumpAndSettle();
   });
@@ -196,21 +225,30 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('🏆 Sam hat 2 Erfolge freigeschaltet: '
-        'Erste 180, Erster Sieg'), findsOneWidget);
-    expect(find.widgetWithText(SnackBarAction, 'Ansehen'), findsOneWidget);
+    expect(
+      find.text(
+        '🏆 Sam hat 2 Erfolge freigeschaltet: '
+        'Erste 180, Erster Sieg',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(material_ui.SnackBarAction, 'Ansehen'),
+      findsOneWidget,
+    );
     messengerKey.currentState!.hideCurrentSnackBar();
     await tester.pumpAndSettle();
   });
 
-  testWidgets('an empty emission shows nothing and plays nothing',
-      (tester) async {
+  testWidgets('an empty emission shows nothing and plays nothing', (
+    tester,
+  ) async {
     await pump(tester);
     controller.add(const []);
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(material_ui.SnackBar), findsNothing);
     expect(sound.cues, isEmpty);
   });
 }

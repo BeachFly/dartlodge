@@ -101,6 +101,7 @@ Lessons from driving the web build in a spec (see the `x01_*`, `count_up_sim`,
 | `@cricket` | Cricket (all scoring × target modes) |
 | `@shanghai` | Shanghai |
 | `@bobs27` | Bob's 27 |
+| `@burmaroad` | Burma Road |
 | `@countup` | Count-Up |
 | `@catch40` | Catch 40 |
 | `@atc` | Around the Clock (Standard / Reverse / Doubles Only) |
@@ -132,6 +133,7 @@ on the left → run the tag(s) on the right before merging.
 | Cricket engine / use cases / projections (`stateless_cricket_engine*`, `ProcessCricketDartUseCase`) | `@cricket` |
 | Shanghai engine / use cases | `@shanghai` |
 | Bob's 27 engine / use cases | `@bobs27` |
+| Burma Road engine / use cases / manual scoring | `@burmaroad` |
 | Count-Up engine / use cases | `@countup` |
 | Catch 40 engine / use cases, Catch 40 board-clear fill (`_fillTurnWithMisses` in `active_practice_provider.dart`) | `@catch40` (`catch40_drill.spec.ts`) |
 | Around the Clock engine / use cases | `@atc` |
@@ -160,6 +162,7 @@ on the left → run the tag(s) on the right before merging.
 | `shanghai_multiplayer_completion.spec.ts` | `@shanghai` |
 | `shanghai_undo.spec.ts` | `@shanghai @correction` |
 | `bobs27_bull_round.spec.ts` | `@bobs27` |
+| `burma_road.spec.ts` | `@burmaroad` |
 | `count_up_sim.spec.ts` | `@countup` |
 | `count_up_i18n.spec.ts` | `@countup @i18n` |
 | `countup_undo.spec.ts` | `@countup @correction` |

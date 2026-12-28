@@ -13,7 +13,7 @@ IndexedDB; clearing site data wipes your games.
 - **X01** — 301 / 501 / 701 / 901 with configurable starting score, double-out / straight-out / master-out, leg/match formats
 - **Cricket** — Standard, No-Score, Cut Throat, Random
 - **Around the Clock** — single / double / triple variants
-- **Bob's 27**, **Catch 40**, **Shanghai**
+- **Bob's 27**, **Catch 40**, **Shanghai**, **Burma Road**
 - **Checkout Practice** (170 finishing drill)
 
 Per-player statistics (averages, checkout %, MPR, first-9 average, high-score

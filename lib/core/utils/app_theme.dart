@@ -212,22 +212,27 @@ abstract final class AppTheme {
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0);
 
   /// Gradient card decoration for primary game cards (Kinetic Architect design).
-  /// Endpoints come from the active [ColorScheme] so the card's tonal depth
-  /// reads correctly in both light and dark mode (DESIGN_SYSTEM §2.4).
+  /// Colors come from the active theme so the card reads correctly in both
+  /// light and dark mode (DESIGN_SYSTEM §2.4).
   /// Use on [Container] with [clipBehavior: Clip.antiAlias].
-  static BoxDecoration kineticCardDecoration(ColorScheme cs) {
-    final isDark = cs.brightness == Brightness.dark;
+  static BoxDecoration kineticCardDecoration({
+    required Color surfaceContainerHigh,
+    required Color surfaceContainerLow,
+    required Color outlineVariant,
+    required Color scrim,
+    required bool isDark,
+  }) {
     return BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [cs.surfaceContainerHigh, cs.surfaceContainerLow],
+        colors: [surfaceContainerHigh, surfaceContainerLow],
       ),
       borderRadius: BorderRadius.circular(radiusLarge),
       border: Border.all(
         color: isDark
-            ? cs.outlineVariant.withValues(alpha: opacityGhostBorderLight)
-            : cs.scrim.withValues(alpha: opacityGhostBorderLight),
+            ? outlineVariant.withValues(alpha: opacityGhostBorderLight)
+            : scrim.withValues(alpha: opacityGhostBorderLight),
         width: 1,
       ),
     );

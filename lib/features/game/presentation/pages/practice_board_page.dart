@@ -15,6 +15,7 @@ import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
+import '../../domain/engines/burma_road_engine.dart';
 import '../../domain/models/game_state.dart';
 import '../providers/active_practice_provider.dart';
 import '../sound/wire_game_sounds.dart';
@@ -263,7 +264,8 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         final isCatch40 = gs.gameType == GameType.catch40;
         final isShanghai = gs.gameType == GameType.shanghai;
         final isCheckout = gs.gameType == GameType.checkoutPractice;
-   final int displayedRound;
+        final isBurmaRoad = gs.gameType == GameType.burmaRoad;
+        final int displayedRound;
         if (isBobs27 && gs.dartsThrownInTurn >= 3) {
           displayedRound = competitor.practiceRound - 1;
         } else if (isCheckout) {
@@ -286,6 +288,12 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
             : isCheckout
             ? competitor.score
             : competitor.currentTarget;
+        final burmaRoadTarget = isBurmaRoad
+            ? BurmaRoadEngine.targetForRound(
+                gs.burmaRoadTargets,
+                competitor.practiceRound,
+              )
+            : null;
 
         final roundScore = isCatch40
             ? _computeRoundScore(competitor.dartThrows, gs.dartsThrownInTurn)
@@ -298,6 +306,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
           gameType: gs.gameType,
           // Camera-first (#445): enlarge the key target to the hero size.
           heroSize: cameraFirst,
+          targetLabelOverride: burmaRoadTarget,
           currentTarget: effectiveTarget,
           practiceRound: displayedRound,
           totalRounds: _totalRounds(gs),
@@ -500,7 +509,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                         ],
                       ),
                     )
-                  else if (isCatch40 || isCheckout)
+                  else if (isCatch40 || isCheckout || isBurmaRoad)
                     Expanded(
                       flex: 2,
                       child: PracticeInputButtonsWidget(
@@ -748,6 +757,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     GameType.aroundTheClock => 'Around the Clock',
     GameType.bobs27 => "Bob's 27",
     GameType.shanghai => 'Shanghai',
+    GameType.burmaRoad => 'Burma Road',
     GameType.catch40 => 'Catch 40',
     GameType.checkoutPractice => 'Checkout Practice',
     _ => 'Practice',

@@ -1,0 +1,118 @@
+name: Deploy Burma Road Web Preview
+
+on:
+  push:
+    branches: [fix/burma-road-integration]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Flutter web preview
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+
+      - name: Cache pub-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-cache-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-cache-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Scaffold web and android platforms
+        run: flutter create --platforms=web,android --org app .
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons
+
+      - name: Write Drift web worker entrypoint
+        run: |
+          cat > web/drift_worker.dart <<'EOF'
+          import 'package:drift/wasm.dart';
+
+          void main() {
+            WasmDatabase.workerMainForOpen();
+          }
+          EOF
+
+      - name: Compile Drift web worker
+        run: dart compile js -O4 -o web/drift_worker.dart.js web/drift_worker.dart
+
+      - name: Download sqlite3.wasm matching pubspec.lock
+        run: |
+          SQLITE_VERSION=$(grep -A7 "^  sqlite3:$" pubspec.lock | grep version | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ -z "$SQLITE_VERSION" ]; then
+            echo "::error::Could not resolve sqlite3 version from pubspec.lock" >&2
+            exit 1
+          fi
+          echo "Using sqlite3 v$SQLITE_VERSION"
+          curl -fL -o web/sqlite3.wasm \
+            "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-${SQLITE_VERSION}/sqlite3.wasm"
+
+      - name: Build web bundle
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          SENTRY_ENVIRONMENT: preview
+        run: |
+          flutter build web --release \
+            --base-href "/dartlodge/preview/fix-burma-road-integration/" \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN" \
+            --dart-define=SENTRY_ENVIRONMENT="$SENTRY_ENVIRONMENT"
+
+      - name: Assemble preview site
+        run: |
+          rm -rf _site
+          mkdir -p _site/preview/fix-burma-road-integration
+          cp -r build/web/. _site/preview/fix-burma-road-integration/
+          cp build/web/index.html _site/404.html
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>DartLodge branch preview</title>
+            </head>
+            <body>
+              <p><a href="/dartlodge/preview/fix-burma-road-integration/">Open the DartLodge branch preview</a></p>
+            </body>
+          </html>
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy preview to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

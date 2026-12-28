@@ -60,10 +60,10 @@ class BurmaRoadEngine implements GameEngine {
     };
   }
 
-  String _targetForRound(GameState state, int round) {
-    if (state.burmaRoadTargets.isEmpty) return '20';
-    final idx = (round - 1).clamp(0, state.burmaRoadTargets.length - 1);
-    return state.burmaRoadTargets[idx];
+  static String targetForRound(List<String> targets, int round) {
+    if (targets.isEmpty) return '20';
+    final idx = (round - 1).clamp(0, targets.length - 1).toInt();
+    return targets[idx];
   }
 
   int _pointsForDart(String target, int segment, int multiplier, int rawScore) {
@@ -89,6 +89,26 @@ class BurmaRoadEngine implements GameEngine {
     return 0;
   }
 
+  static bool turnHitsTarget({
+    required List<String> darts,
+    required String target,
+  }) {
+    if (target == '3 IN A BED') {
+      if (darts.length != 3) return false;
+      final number = _numberForDart(darts.first);
+      return number != null && darts.every((dart) => _numberForDart(dart) == number);
+    }
+    return darts.any((dart) => _labelMatchesTarget(dart, target));
+  }
+
+  static int? _numberForDart(String label) {
+    if (label == 'MISS' || label == 'SB' || label == 'DB') return null;
+    final number = label.startsWith('D') || label.startsWith('T')
+        ? int.tryParse(label.substring(1))
+        : int.tryParse(label);
+    return number != null && number >= 1 && number <= 20 ? number : null;
+  }
+
   EngineResult _applyDartThrown(GameState state, GameEvent event) {
     if (state.isComplete) {
       return EngineResult(state: state, outcome: LegOutcome.none);
@@ -102,7 +122,7 @@ class BurmaRoadEngine implements GameEngine {
 
     final idx = state.currentTurnIndex;
     final comp = state.competitors[idx];
-    final target = _targetForRound(state, comp.practiceRound);
+    final target = targetForRound(state.burmaRoadTargets, comp.practiceRound);
     final earned = _pointsForDart(target, segment, multiplier, rawScore);
 
     final dartLabel = _formatDartLabel(segment, multiplier);
@@ -141,9 +161,8 @@ class BurmaRoadEngine implements GameEngine {
     final turnDarts = turnCount == 0
         ? const <String>[]
         : comp.dartThrows.sublist(comp.dartThrows.length - turnCount);
-    final target = _targetForRound(state, comp.practiceRound);
-    final hitAnything =
-        turnDarts.any((label) => _labelMatchesTarget(label, target));
+    final target = targetForRound(state.burmaRoadTargets, comp.practiceRound);
+    final hitAnything = turnHitsTarget(darts: turnDarts, target: target);
 
     final halvedScore = !hitAnything ? (comp.score ~/ 2) : comp.score;
     final nextRound = comp.practiceRound + 1;
@@ -162,21 +181,24 @@ class BurmaRoadEngine implements GameEngine {
 
     final allDone = updatedCompetitors.every((c) => c.isComplete);
     if (allDone) {
-      var winner = updatedCompetitors.first;
-      for (final c in updatedCompetitors.skip(1)) {
-        if (c.score > winner.score) winner = c;
-      }
+      final highestScore = updatedCompetitors
+          .map((competitor) => competitor.score)
+          .reduce((a, b) => a > b ? a : b);
+      final leaders = updatedCompetitors
+          .where((competitor) => competitor.score == highestScore)
+          .toList();
+      final winner = leaders.length == 1 ? leaders.single : null;
       return EngineResult(
         state: state.copyWith(
           competitors: updatedCompetitors,
           dartsThrownInTurn: 0,
           turnActive: false,
           isComplete: true,
-          winnerCompetitorId: winner.competitorId,
+          winnerCompetitorId: winner?.competitorId,
           status: GameEngineStatus.completed,
         ),
         outcome: LegOutcome.gameCompleted,
-        winnerCompetitorId: winner.competitorId,
+        winnerCompetitorId: winner?.competitorId,
       );
     }
 
@@ -216,8 +238,6 @@ class BurmaRoadEngine implements GameEngine {
     if (target == 'BULL') return label == 'SB' || label == 'DB';
     if (target == 'DOUBLE') return label.startsWith('D') || label == 'DB';
     if (target == 'TRIPLE') return label.startsWith('T');
-    if (target == '3 IN A BED') return label != 'MISS';
-
     final targetNum = int.tryParse(target);
     if (targetNum == null) return false;
     return label == '$targetNum' ||

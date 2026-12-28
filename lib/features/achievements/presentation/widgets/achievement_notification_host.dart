@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/widgets.dart' show BuildContext, GlobalKey, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' as material_ui;
 
 import 'package:dart_lodge/core/sound/sound_cue.dart';
 import 'package:dart_lodge/core/sound/sound_port_provider.dart';
@@ -35,7 +37,7 @@ class AchievementNotificationHost extends ConsumerWidget {
     this.onViewAchievements,
   });
 
-  final GlobalKey<ScaffoldMessengerState> messengerKey;
+  final GlobalKey<material_ui.ScaffoldMessengerState> messengerKey;
   final Widget child;
 
   /// When null, the toasts carry no action.
@@ -68,17 +70,19 @@ class AchievementNotificationHost extends ConsumerWidget {
       }
       final onView = onViewAchievements;
       for (final MapEntry(key: playerId, value: list) in byPlayer.entries) {
-        messenger.showSnackBar(SnackBar(
-          duration: toastDuration,
-          persist: false,
-          content: Text(toastText(l10n, list)),
-          action: onView == null
-              ? null
-              : SnackBarAction(
-                  label: l10n.achievementToastView,
-                  onPressed: () => onView(playerId),
-                ),
-        ));
+        messenger.showSnackBar(
+          material_ui.SnackBar(
+            duration: toastDuration,
+            persist: false,
+            content: material_ui.Text(toastText(l10n, list)),
+            action: onView == null
+                ? null
+                : material_ui.SnackBarAction(
+                    label: l10n.achievementToastView,
+                    onPressed: () => onView(playerId),
+                  ),
+          ),
+        );
       }
     });
     return child;
@@ -87,11 +91,15 @@ class AchievementNotificationHost extends ConsumerWidget {
   /// The toast line for one player's unlocks from the same batch.
   @visibleForTesting
   static String toastText(
-      AppLocalizations l10n, List<UnlockedAchievement> unlocks) {
+    AppLocalizations l10n,
+    List<UnlockedAchievement> unlocks,
+  ) {
     final player = unlocks.first.playerName;
     if (unlocks.length == 1) {
       return l10n.achievementUnlockedToast(
-          player, achievementTitle(l10n, unlocks.first.achievement));
+        player,
+        achievementTitle(l10n, unlocks.first.achievement),
+      );
     }
     return l10n.achievementUnlockedToastMany(
       player,
