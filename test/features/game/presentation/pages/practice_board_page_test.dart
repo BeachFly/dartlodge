@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,8 @@ import 'package:dart_lodge/features/game/presentation/widgets/practice_input_but
 import 'package:dart_lodge/features/game/presentation/widgets/practice_players_strip_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/practice_target_display_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/prominent_dart_band_widget.dart';
+
+import '../../../../support/material_ui_test_theme.dart';
 
 // ── Fake notifier ──────────────────────────────────────────────────────────────
 
@@ -56,9 +59,12 @@ class _FakeActivePracticeNotifier extends ActivePracticeNotifier {
   }
 
   @override
-  Future<void> processDart(String segment,
-          {String inputMethod = 'manual', double? x, double? y}) async =>
-      processedDarts.add(segment);
+  Future<void> processDart(
+    String segment, {
+    String inputMethod = 'manual',
+    double? x,
+    double? y,
+  }) async => processedDarts.add(segment);
 
   @override
   Future<void> correctTurnDart(int turnDartIndex, String newSegment) async =>
@@ -115,18 +121,17 @@ CompetitorState _practiceCompetitor({
   int practiceAttempts = 0,
   int practiceSuccesses = 0,
   List<String> dartThrows = const [],
-}) =>
-    CompetitorState(
-      competitorId: id,
-      name: name,
-      playerIds: const [],
-      score: 0,
-      dartThrows: dartThrows,
-      currentTarget: currentTarget,
-      practiceRound: practiceRound,
-      practiceAttempts: practiceAttempts,
-      practiceSuccesses: practiceSuccesses,
-    );
+}) => CompetitorState(
+  competitorId: id,
+  name: name,
+  playerIds: const [],
+  score: 0,
+  dartThrows: dartThrows,
+  currentTarget: currentTarget,
+  practiceRound: practiceRound,
+  practiceAttempts: practiceAttempts,
+  practiceSuccesses: practiceSuccesses,
+);
 
 GameState _practiceState({
   String gameId = 'game-1',
@@ -136,17 +141,27 @@ GameState _practiceState({
   String aroundTheClockVariant = 'standard',
   CompetitorState? competitor,
   int? checkoutTargetSuccesses,
-}) =>
-    GameState(
-      gameId: gameId,
-      gameType: gameType,
-      competitors: [competitor ?? _practiceCompetitor()],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: dartsThrownInTurn,
-      isComplete: isComplete,
-      aroundTheClockVariant: aroundTheClockVariant,
-      checkoutTargetSuccesses: checkoutTargetSuccesses,
-    );
+}) => GameState(
+  gameId: gameId,
+  gameType: gameType,
+  competitors: [competitor ?? _practiceCompetitor()],
+  currentTurnIndex: 0,
+  dartsThrownInTurn: dartsThrownInTurn,
+  isComplete: isComplete,
+  aroundTheClockVariant: aroundTheClockVariant,
+  checkoutTargetSuccesses: checkoutTargetSuccesses,
+);
+
+GameState _burmaRoadState(String target) => GameState(
+  gameId: 'game-1',
+  gameType: GameType.burmaRoad,
+  competitors: [_practiceCompetitor(practiceRound: 1)],
+  currentTurnIndex: 0,
+  dartsThrownInTurn: 0,
+  isComplete: false,
+  turnActive: true,
+  burmaRoadTargets: [target],
+);
 
 ActivePracticeState _activeState({
   GameState? gameState,
@@ -154,14 +169,13 @@ ActivePracticeState _activeState({
   bool showShanghaiBonus = false,
   bool showBust = false,
   bool wasEndedManually = false,
-}) =>
-    ActivePracticeState(
-      gameState: gameState ?? _practiceState(),
-      pendingGameWinnerId: pendingGameWinnerId,
-      showShanghaiBonus: showShanghaiBonus,
-      showBust: showBust,
-      wasEndedManually: wasEndedManually,
-    );
+}) => ActivePracticeState(
+  gameState: gameState ?? _practiceState(),
+  pendingGameWinnerId: pendingGameWinnerId,
+  showShanghaiBonus: showShanghaiBonus,
+  showBust: showBust,
+  wasEndedManually: wasEndedManually,
+);
 
 /// A Catch 40 state for the second-visit turn-signal tests (#807).
 GameState _catch40State({
@@ -196,72 +210,74 @@ List<RouteBase> _testRoutes({
   String gameId = 'game-1',
   _FakeActivePracticeNotifier? notifier,
 }) => [
-      GoRoute(
-        path: '/practice-board/:gameId',
-        builder: (ctx, s) =>
-            PracticeBoardPage(gameId: s.pathParameters['gameId']!),
-        // Mirror app_router's `_activePracticeExit` so exit tests exercise the
-        // real double-prompt scenario (#706): the guard re-raises End Game
-        // unless the drill is already abandoned. Proxy "DB complete" with the
-        // fake's endDrill() having run — what the board's local dialog must
-        // trigger before navigating to avoid the second prompt.
-        onExit: notifier == null
-            ? null
-            : (context, state) async {
-                if (notifier.endDrillCalls > 0) return true;
-                final completer = Completer<bool>();
-                await showDialog<void>(
-                  context: context,
-                  builder: (dc) => EndGameDialogWidget(
-                    onConfirm: () async {
-                      Navigator.of(dc).pop();
-                      await notifier.endDrill();
-                      if (!completer.isCompleted) completer.complete(true);
-                    },
-                    onCancel: () {
-                      Navigator.of(dc).pop();
-                      if (!completer.isCompleted) completer.complete(false);
-                    },
-                  ),
-                );
-                if (!completer.isCompleted) completer.complete(false);
-                return completer.future;
-              },
-      ),
-      GoRoute(
-        path: '/',
-        builder: (_, __) => const Scaffold(body: Text('home')),
-      ),
-      GoRoute(
-        path: '/post-game/:gameId',
-        builder: (_, s) =>
-            Scaffold(body: Text('post-game:${s.pathParameters['gameId']}')),
-      ),
-    ];
+  GoRoute(
+    path: '/practice-board/:gameId',
+    builder: (ctx, s) => PracticeBoardPage(gameId: s.pathParameters['gameId']!),
+    // Mirror app_router's `_activePracticeExit` so exit tests exercise the
+    // real double-prompt scenario (#706): the guard re-raises End Game
+    // unless the drill is already abandoned. Proxy "DB complete" with the
+    // fake's endDrill() having run — what the board's local dialog must
+    // trigger before navigating to avoid the second prompt.
+    onExit: notifier == null
+        ? null
+        : (context, state) async {
+            if (notifier.endDrillCalls > 0) return true;
+            final completer = Completer<bool>();
+            await showDialog<void>(
+              context: context,
+              builder: (dc) => EndGameDialogWidget(
+                onConfirm: () async {
+                  Navigator.of(dc).pop();
+                  await notifier.endDrill();
+                  if (!completer.isCompleted) completer.complete(true);
+                },
+                onCancel: () {
+                  Navigator.of(dc).pop();
+                  if (!completer.isCompleted) completer.complete(false);
+                },
+              ),
+            );
+            if (!completer.isCompleted) completer.complete(false);
+            return completer.future;
+          },
+  ),
+  GoRoute(
+    path: '/',
+    builder: (_, __) => const Scaffold(body: Text('home')),
+  ),
+  GoRoute(
+    path: '/post-game/:gameId',
+    builder: (_, s) =>
+        Scaffold(body: Text('post-game:${s.pathParameters['gameId']}')),
+  ),
+];
 
 Widget _buildApp(
   _FakeActivePracticeNotifier notifier, {
   String gameId = 'game-1',
+  Key? key,
   // Wire the route's onExit guard (mirrors app_router) — only the exit-flow
   // test needs it; other tests navigate freely without the confirmation gate.
   bool withExitGuard = false,
 }) {
   final router = GoRouter(
     initialLocation: '/practice-board/$gameId',
-    routes:
-        _testRoutes(gameId: gameId, notifier: withExitGuard ? notifier : null),
+    routes: _testRoutes(
+      gameId: gameId,
+      notifier: withExitGuard ? notifier : null,
+    ),
   );
   return ProviderScope(
-    overrides: [
-      activePracticeProvider.overrideWith(() => notifier),
-    ],
+    key: key,
+    overrides: [activePracticeProvider.overrideWith(() => notifier)],
     child: MaterialApp.router(
       localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -291,7 +307,8 @@ Widget _buildAppCameraFirst(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -302,6 +319,11 @@ void _setTallViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
+}
+
+Future<void> _flushFontUpdates(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  await tester.pump();
 }
 
 Widget _buildAppWithContainer(
@@ -320,7 +342,8 @@ Widget _buildAppWithContainer(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -339,47 +362,51 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          activePracticeProvider
-              .overrideWith(() => _LoadingActivePracticeNotifier()),
+          activePracticeProvider.overrideWith(
+            () => _LoadingActivePracticeNotifier(),
+          ),
         ],
         child: MaterialApp.router(
           localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
+          builder: withFlutterAppTheme,
+          theme: materialUiTestTheme(),
           routerConfig: router,
         ),
       ),
     );
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      find.byType(flutter_material.CircularProgressIndicator),
+      findsOneWidget,
+    );
     expect(find.byType(AppBar), findsNothing);
+    await _flushFontUpdates(tester);
   });
 
   // ── 2. Error state → error icon, message, Retry button ────────────────────
 
-  testWidgets('2. Error state renders error icon, message, Retry',
-      (tester) async {
+  testWidgets('2. Error state renders error icon, message, Retry', (
+    tester,
+  ) async {
     final fakeNotifier = _FakeActivePracticeNotifier(_activeState());
     final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(() => fakeNotifier),
-      ],
+      overrides: [activePracticeProvider.overrideWith(() => fakeNotifier)],
     );
     addTearDown(container.dispose);
 
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pump();
 
-    final notifier =
-        container.read(activePracticeProvider('game-1').notifier)
-            as _FakeActivePracticeNotifier;
+    final notifier = container.read(
+      activePracticeProvider('game-1').notifier,
+    ) as _FakeActivePracticeNotifier;
     // ignore: invalid_use_of_protected_member
-    notifier.state =
-        AsyncValue.error(Exception('DB error'), StackTrace.empty);
+    notifier.state = AsyncValue.error(Exception('DB error'), StackTrace.empty);
     await tester.pump();
 
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
@@ -392,21 +419,18 @@ void main() {
   testWidgets('3. Tapping Retry re-enters loading state', (tester) async {
     final fakeNotifier = _FakeActivePracticeNotifier(_activeState());
     final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(() => fakeNotifier),
-      ],
+      overrides: [activePracticeProvider.overrideWith(() => fakeNotifier)],
     );
     addTearDown(container.dispose);
 
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pump();
 
-    final notifier =
-        container.read(activePracticeProvider('game-1').notifier)
-            as _FakeActivePracticeNotifier;
+    final notifier = container.read(
+      activePracticeProvider('game-1').notifier,
+    ) as _FakeActivePracticeNotifier;
     // ignore: invalid_use_of_protected_member
-    notifier.state =
-        AsyncValue.error(Exception('fail'), StackTrace.empty);
+    notifier.state = AsyncValue.error(Exception('fail'), StackTrace.empty);
     await tester.pump();
 
     expect(find.text('Retry'), findsOneWidget);
@@ -415,14 +439,21 @@ void main() {
     await tester.tap(find.text('Retry'));
     await tester.pump();
     // spinner or error — either is valid; key assertion is no crash
-    expect(find.byType(CircularProgressIndicator).evaluate().isNotEmpty ||
-        find.text('Failed to load drill.').evaluate().isNotEmpty, isTrue);
+    expect(
+      find
+              .byType(flutter_material.CircularProgressIndicator)
+              .evaluate()
+              .isNotEmpty ||
+          find.text('Failed to load drill.').evaluate().isNotEmpty,
+      isTrue,
+    );
   });
 
   // ── 4. Null data state → 'Game not found', Back → '/' ────────────────────
 
-  testWidgets('4. Null state renders Game not found and Back navigates home',
-      (tester) async {
+  testWidgets('4. Null state renders Game not found and Back navigates home', (
+    tester,
+  ) async {
     final notifier = _FakeActivePracticeNotifier(null);
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
@@ -437,8 +468,9 @@ void main() {
 
   // ── 5. AppBar shows game name + progress subtitle for aroundTheClock ───────
 
-  testWidgets('5. AppBar shows "Around the Clock" and progress subtitle',
-      (tester) async {
+  testWidgets('5. AppBar shows "Around the Clock" and progress subtitle', (
+    tester,
+  ) async {
     final gs = _practiceState(
       gameType: GameType.aroundTheClock,
       competitor: _practiceCompetitor(currentTarget: 3, practiceRound: 3),
@@ -470,9 +502,9 @@ void main() {
     expect(find.text('Reset Drill'), findsNothing);
   });
 
-  testWidgets(
-      '6b. Overflow menu shows End Game for multi-player ATC (#276)',
-      (tester) async {
+  testWidgets('6b. Overflow menu shows End Game for multi-player ATC (#276)', (
+    tester,
+  ) async {
     final gs = GameState(
       gameId: 'game-1',
       gameType: GameType.aroundTheClock,
@@ -498,103 +530,206 @@ void main() {
   });
 
   testWidgets(
-      '6c. Multi-player ATC surfaces the current player name above the target (#276)',
-      (tester) async {
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.aroundTheClock,
-      competitors: [
-        _practiceCompetitor(id: 'c1', name: 'Alice'),
-        _practiceCompetitor(id: 'c2', name: 'Bob'),
-        _practiceCompetitor(id: 'c3', name: 'Carol'),
-      ],
-      currentTurnIndex: 1, // Bob's turn
-      dartsThrownInTurn: 0,
-      isComplete: false,
-      aroundTheClockVariant: 'standard',
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+    '6c. Multi-player ATC surfaces the current player name above the target (#276)',
+    (tester) async {
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.aroundTheClock,
+        competitors: [
+          _practiceCompetitor(id: 'c1', name: 'Alice'),
+          _practiceCompetitor(id: 'c2', name: 'Bob'),
+          _practiceCompetitor(id: 'c3', name: 'Carol'),
+        ],
+        currentTurnIndex: 1, // Bob's turn
+        dartsThrownInTurn: 0,
+        isComplete: false,
+        aroundTheClockVariant: 'standard',
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    expect(find.text("BOB'S TURN"), findsOneWidget);
-    expect(find.text("ALICE'S TURN"), findsNothing);
-  });
-
-  testWidgets(
-      '6d. Solo ATC does NOT render the per-turn name banner (regression for #276 narrow scope)',
-      (tester) async {
-    final notifier = _FakeActivePracticeNotifier(_activeState());
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining("'S TURN"), findsNothing);
-  });
+      expect(find.text("BOB'S TURN"), findsOneWidget);
+      expect(find.text("ALICE'S TURN"), findsNothing);
+    },
+  );
 
   testWidgets(
-      '6f. Shanghai NEXT ROUND is disabled when 0 darts have been thrown (#289)',
-      (tester) async {
-    // Tapping NEXT ROUND with no darts in the turn silently skipped a
-    // Shanghai round (the round number = the target for that round).
-    // Guard the button until ≥1 dart is registered.
+    '6d. Solo ATC does NOT render the per-turn name banner (regression for #276 narrow scope)',
+    (tester) async {
+      final notifier = _FakeActivePracticeNotifier(_activeState());
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("'S TURN"), findsNothing);
+    },
+  );
+
+  testWidgets('Burma Road NEXT ROUND is enabled before any darts', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.shanghai,
-      competitors: [_practiceCompetitor()],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 0,
-      isComplete: false,
-      turnActive: true,
+    final notifier = _FakeActivePracticeNotifier(
+      _activeState(gameState: _burmaRoadState('20')),
     );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    final btn = tester.widget<FilledButton>(
+    final nextRoundButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'NEXT ROUND'),
     );
-    expect(btn.onPressed, isNull,
-        reason: '0-dart NEXT ROUND tap would silently skip the round');
+    expect(nextRoundButton.onPressed, isNotNull);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'NEXT ROUND'));
+    await tester.pump();
+    expect(notifier.nextTurnCalls, 1);
+  });
+
+  testWidgets('Burma Road highlights the current target on the dartboard', (
+    tester,
+  ) async {
+    final cases =
+        <
+          ({
+            String target,
+            int? number,
+            bool doubles,
+            bool triples,
+            bool noHighlight,
+          })
+        >[
+          (
+            target: '20',
+            number: 20,
+            doubles: false,
+            triples: false,
+            noHighlight: false,
+          ),
+          (
+            target: 'DOUBLE',
+            number: null,
+            doubles: true,
+            triples: false,
+            noHighlight: false,
+          ),
+          (
+            target: 'TRIPLE',
+            number: null,
+            doubles: false,
+            triples: true,
+            noHighlight: false,
+          ),
+          (
+            target: 'BULL',
+            number: null,
+            doubles: false,
+            triples: false,
+            noHighlight: false,
+          ),
+          (
+            target: '3 IN A BED',
+            number: null,
+            doubles: false,
+            triples: false,
+            noHighlight: true,
+          ),
+        ];
+
+    for (final testCase in cases) {
+      final notifier = _FakeActivePracticeNotifier(
+        _activeState(gameState: _burmaRoadState(testCase.target)),
+      );
+      await tester.pumpWidget(
+        _buildApp(notifier, key: ValueKey(testCase.target)),
+      );
+      await tester.pumpAndSettle();
+
+      final board = tester.widget<DartboardHighlightWidget>(
+        find.byType(DartboardHighlightWidget),
+      );
+      expect(board.currentTarget, testCase.number, reason: testCase.target);
+      expect(board.highlightDoubles, testCase.doubles, reason: testCase.target);
+      expect(board.highlightTriples, testCase.triples, reason: testCase.target);
+      expect(board.noHighlight, testCase.noHighlight, reason: testCase.target);
+    }
+    await _flushFontUpdates(tester);
   });
 
   testWidgets(
-      '6f-atc. ATC NEXT ROUND also gated on ≥1 dart, matching Shanghai (#336)',
-      (tester) async {
-    // ATC previously enabled NEXT ROUND with 0 darts, which is inconsistent
-    // with Shanghai and lets a mis-tap silently hand the turn over without
-    // scoring. Now both games require at least one dart before the button
-    // becomes active.
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    '6f. Shanghai NEXT ROUND is disabled when 0 darts have been thrown (#289)',
+    (tester) async {
+      // Tapping NEXT ROUND with no darts in the turn silently skipped a
+      // Shanghai round (the round number = the target for that round).
+      // Guard the button until ≥1 dart is registered.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.aroundTheClock,
-      competitors: [_practiceCompetitor()],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 0,
-      isComplete: false,
-      turnActive: true,
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.shanghai,
+        competitors: [_practiceCompetitor()],
+        currentTurnIndex: 0,
+        dartsThrownInTurn: 0,
+        isComplete: false,
+        turnActive: true,
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
-    );
-    expect(btn.onPressed, isNull,
-        reason: 'ATC 0-dart NEXT ROUND now gated alongside Shanghai (#336)');
-  });
+      final btn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      );
+      expect(
+        btn.onPressed,
+        isNull,
+        reason: '0-dart NEXT ROUND tap would silently skip the round',
+      );
+    },
+  );
 
   testWidgets(
-      "6f-bobs27. Bob's 27 NEXT ROUND also gated on ≥1 dart (#627)",
-      (tester) async {
+    '6f-atc. ATC NEXT ROUND also gated on ≥1 dart, matching Shanghai (#336)',
+    (tester) async {
+      // ATC previously enabled NEXT ROUND with 0 darts, which is inconsistent
+      // with Shanghai and lets a mis-tap silently hand the turn over without
+      // scoring. Now both games require at least one dart before the button
+      // becomes active.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.aroundTheClock,
+        competitors: [_practiceCompetitor()],
+        currentTurnIndex: 0,
+        dartsThrownInTurn: 0,
+        isComplete: false,
+        turnActive: true,
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      final btn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      );
+      expect(
+        btn.onPressed,
+        isNull,
+        reason: 'ATC 0-dart NEXT ROUND now gated alongside Shanghai (#336)',
+      );
+    },
+  );
+
+  testWidgets("6f-bobs27. Bob's 27 NEXT ROUND also gated on ≥1 dart (#627)", (
+    tester,
+  ) async {
     // #627 generalised the 0-dart mis-tap guard to every per-turn board, so
     // Bob's 27 (previously ungated) now disables NEXT ROUND at 0 darts too.
     tester.view.physicalSize = const Size(800, 1600);
@@ -617,40 +752,48 @@ void main() {
     final btn = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'NEXT ROUND'),
     );
-    expect(btn.onPressed, isNull,
-        reason: "Bob's 27 0-dart NEXT now gated alongside the others (#627)");
+    expect(
+      btn.onPressed,
+      isNull,
+      reason: "Bob's 27 0-dart NEXT now gated alongside the others (#627)",
+    );
   });
 
   testWidgets(
-      '6f-checkout. Checkout Practice NEXT ROUND also gated on ≥1 dart (#627)',
-      (tester) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    '6f-checkout. Checkout Practice NEXT ROUND also gated on ≥1 dart (#627)',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.checkoutPractice,
-      competitors: [_practiceCompetitor()],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 0,
-      isComplete: false,
-      turnActive: true,
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.checkoutPractice,
+        competitors: [_practiceCompetitor()],
+        currentTurnIndex: 0,
+        dartsThrownInTurn: 0,
+        isComplete: false,
+        turnActive: true,
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
-    );
-    expect(btn.onPressed, isNull,
-        reason: 'Checkout Practice 0-dart NEXT now gated alongside the others (#627)');
-  });
+      final btn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      );
+      expect(
+        btn.onPressed,
+        isNull,
+        reason: 'Checkout Practice 0-dart NEXT now gated alongside the others (#627)',
+      );
+      await _flushFontUpdates(tester);
+    },
+  );
 
-  testWidgets(
-      '6g. Shanghai NEXT ROUND enables once a dart is thrown',
-      (tester) async {
+  testWidgets('6g. Shanghai NEXT ROUND enables once a dart is thrown', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -673,50 +816,58 @@ void main() {
     final btn = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'NEXT ROUND'),
     );
-    expect(btn.onPressed, isNotNull,
-        reason: 'NEXT ROUND must enable once the player has committed a dart');
+    expect(
+      btn.onPressed,
+      isNotNull,
+      reason: 'NEXT ROUND must enable once the player has committed a dart',
+    );
   });
 
   testWidgets(
-      '6e. Catch 40 NEXT TARGET enables after a 2-dart checkout (#291)',
-      (tester) async {
-    // After a 2-dart Catch 40 checkout the engine leaves
-    // `catch40TargetRemaining: 0`, `turnActive: false`, `dartsThrownInTurn: 2`.
-    // The bottom bar must enable NEXT TARGET so the player can advance —
-    // they shouldn't have to throw a phantom MISS first (#291 bug A).
-    // PR #264 fixed the engine half (no more MISS-fill bust on checkout);
-    // this test locks in the widget half.
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+    '6e. Catch 40 NEXT TARGET enables after a 2-dart checkout (#291)',
+    (tester) async {
+      // After a 2-dart Catch 40 checkout the engine leaves
+      // `catch40TargetRemaining: 0`, `turnActive: false`, `dartsThrownInTurn: 2`.
+      // The bottom bar must enable NEXT TARGET so the player can advance —
+      // they shouldn't have to throw a phantom MISS first (#291 bug A).
+      // PR #264 fixed the engine half (no more MISS-fill bust on checkout);
+      // this test locks in the widget half.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.catch40,
-      competitors: [
-        _practiceCompetitor(dartThrows: const ['T7', 'D20']),
-      ],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 2,
-      isComplete: false,
-      turnActive: false,
-      catch40TargetRemaining: 0,
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.catch40,
+        competitors: [
+          _practiceCompetitor(dartThrows: const ['T7', 'D20']),
+        ],
+        currentTurnIndex: 0,
+        dartsThrownInTurn: 2,
+        isComplete: false,
+        turnActive: false,
+        catch40TargetRemaining: 0,
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT TARGET'),
-    );
-    expect(btn.onPressed, isNotNull,
-        reason: 'NEXT TARGET must be enabled after a 2-dart checkout');
-  });
+      final btn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'NEXT TARGET'),
+      );
+      expect(
+        btn.onPressed,
+        isNotNull,
+        reason: 'NEXT TARGET must be enabled after a 2-dart checkout',
+      );
+    },
+  );
 
   // ── 7. DartboardHighlightWidget present with Expanded ancestor ────────────
 
-  testWidgets('7. DartboardHighlightWidget is present with Expanded ancestor',
-      (tester) async {
+  testWidgets('7. DartboardHighlightWidget is present with Expanded ancestor', (
+    tester,
+  ) async {
     final notifier = _FakeActivePracticeNotifier(_activeState());
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
@@ -733,8 +884,9 @@ void main() {
 
   // ── 8. Target label uses scoreMedium / Space Grotesk + primary color ──────
 
-  testWidgets('8. Target label uses Oswald font and primary color',
-      (tester) async {
+  testWidgets('8. Target label uses Oswald font and primary color', (
+    tester,
+  ) async {
     final gs = _practiceState(
       competitor: _practiceCompetitor(currentTarget: 17, practiceRound: 17),
     );
@@ -753,7 +905,10 @@ void main() {
 
     final text = tester.widget<Text>(targetWidget);
     expect(text.style?.color, colorScheme.primary);
-    expect(text.style?.fontFamily?.toLowerCase().contains('spacegrotesk'), isTrue);
+    expect(
+      text.style?.fontFamily?.toLowerCase().contains('spacegrotesk'),
+      isTrue,
+    );
   });
 
   // ── 11. Undo disabled when dartsThrownInTurn=0 and no dart throws ─────────
@@ -768,10 +923,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final undoBtn = tester.widget<InkWell>(
-      find.ancestor(
-        of: find.byIcon(Icons.undo),
-        matching: find.byType(InkWell),
-      ).first,
+      find
+          .ancestor(of: find.byIcon(Icons.undo), matching: find.byType(InkWell))
+          .first,
     );
     expect(undoBtn.onTap, isNull);
   });
@@ -785,10 +939,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final undoBtn = tester.widget<InkWell>(
-      find.ancestor(
-        of: find.byIcon(Icons.undo),
-        matching: find.byType(InkWell),
-      ).first,
+      find
+          .ancestor(of: find.byIcon(Icons.undo), matching: find.byType(InkWell))
+          .first,
     );
     expect(undoBtn.onTap, isNotNull);
   });
@@ -805,10 +958,7 @@ void main() {
   // ── 13. NEXT ROUND shown + enabled after 3 darts, not complete ────────────
 
   testWidgets('13. NEXT ROUND shown and enabled after 3 darts', (tester) async {
-    final gs = _practiceState(
-      dartsThrownInTurn: 3,
-      isComplete: false,
-    );
+    final gs = _practiceState(dartsThrownInTurn: 3, isComplete: false);
     final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
@@ -821,8 +971,7 @@ void main() {
 
   // ── 14. NEXT ROUND shown for checkoutPractice (same as other practice modes) ─
 
-  testWidgets('14. NEXT ROUND shown for checkoutPractice',
-      (tester) async {
+  testWidgets('14. NEXT ROUND shown for checkoutPractice', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -841,23 +990,26 @@ void main() {
 
   // ── 15. NEXT ROUND disabled when < 3 darts ────────────────────────────────
 
-  testWidgets('15. NEXT ROUND enabled when dartsThrownInTurn < 3 (fills remaining as MISS)',
-      (tester) async {
-    final gs = _practiceState(dartsThrownInTurn: 1, isComplete: false);
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+  testWidgets(
+    '15. NEXT ROUND enabled when dartsThrownInTurn < 3 (fills remaining as MISS)',
+    (tester) async {
+      final gs = _practiceState(dartsThrownInTurn: 1, isComplete: false);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final nextRoundBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
-    );
-    expect(nextRoundBtn.onPressed, isNotNull);
-  });
+      final nextRoundBtn = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      );
+      expect(nextRoundBtn.onPressed, isNotNull);
+    },
+  );
 
   // ── 16. Natural completion navigates to post-game summary ────────────────
 
-  testWidgets('16. Natural completion transition navigates to post-game',
-      (tester) async {
+  testWidgets('16. Natural completion transition navigates to post-game', (
+    tester,
+  ) async {
     final container = ProviderContainer(
       overrides: [
         activePracticeProvider.overrideWith(
@@ -879,22 +1031,27 @@ void main() {
 
     expect(find.text('post-game:game-1'), findsNothing);
 
-    final notifier = container
-        .read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
+    final notifier = container.read(
+      activePracticeProvider('game-1').notifier,
+    ) as _FakeActivePracticeNotifier;
     final completeGs = _practiceState(
       gameType: GameType.bobs27,
       isComplete: true,
     );
     // ignore: invalid_use_of_protected_member
-    notifier.state =
-        AsyncValue.data(_activeState(gameState: completeGs));
+    notifier.state = AsyncValue.data(_activeState(gameState: completeGs));
     await tester.pumpAndSettle();
 
-    expect(find.text('post-game:game-1'), findsOneWidget,
-        reason: 'natural completion navigates to post-game summary');
-    expect(find.byType(AlertDialog), findsNothing,
-        reason: 'no completion dialog after modal removal');
+    expect(
+      find.text('post-game:game-1'),
+      findsOneWidget,
+      reason: 'natural completion navigates to post-game summary',
+    );
+    expect(
+      find.byType(AlertDialog),
+      findsNothing,
+      reason: 'no completion dialog after modal removal',
+    );
   });
 
   // ── 17. Bottom bar has SafeArea above its Row ─────────────────────────────
@@ -918,56 +1075,61 @@ void main() {
 
   // ── 18. Back button navigates to home ─────────────────────────────────────
 
-  testWidgets('18. Back → End Game abandons and lands home in one pass (#706)',
-      (tester) async {
-    final notifier = _FakeActivePracticeNotifier(_activeState());
-    await tester.pumpWidget(_buildApp(notifier, withExitGuard: true));
-    await tester.pumpAndSettle();
+  testWidgets(
+    '18. Back → End Game abandons and lands home in one pass (#706)',
+    (tester) async {
+      final notifier = _FakeActivePracticeNotifier(_activeState());
+      await tester.pumpWidget(_buildApp(notifier, withExitGuard: true));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
 
-    // Confirmation dialog should appear
-    expect(find.text('End Game?'), findsOneWidget);
+      // Confirmation dialog should appear
+      expect(find.text('End Game?'), findsOneWidget);
 
-    // Tapping Cancel keeps the game on the board — no abandon, no navigation.
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('End Game?'), findsNothing);
-    expect(notifier.endDrillCalls, 0);
-    expect(find.text('home'), findsNothing);
+      // Tapping Cancel keeps the game on the board — no abandon, no navigation.
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('End Game?'), findsNothing);
+      expect(notifier.endDrillCalls, 0);
+      expect(find.text('home'), findsNothing);
 
-    // Tapping back again and confirming abandons the drill (endDrill) and,
-    // because the route guard then sees the game complete, lands home with NO
-    // second dialog — the single-pass exit (#706).
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('End Game'));
-    await tester.pumpAndSettle();
+      // Tapping back again and confirming abandons the drill (endDrill) and,
+      // because the route guard then sees the game complete, lands home with NO
+      // second dialog — the single-pass exit (#706).
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('End Game'));
+      await tester.pumpAndSettle();
 
-    expect(notifier.endDrillCalls, 1);
-    expect(find.text('End Game?'), findsNothing);
-    expect(find.text('home'), findsOneWidget);
-  });
+      expect(notifier.endDrillCalls, 1);
+      expect(find.text('End Game?'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    },
+  );
 
   // ── 19. PracticeInputButtonsWidget contains MISS button ─────────────────
 
-  testWidgets('19. PracticeInputButtonsWidget contains MISS for aroundTheClock',
-      (tester) async {
-    final gs = _practiceState(gameType: GameType.aroundTheClock);
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+  testWidgets(
+    '19. PracticeInputButtonsWidget contains MISS for aroundTheClock',
+    (tester) async {
+      final gs = _practiceState(gameType: GameType.aroundTheClock);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final missInInputButtons = find.descendant(
-      of: find.byType(PracticeInputButtonsWidget),
-      matching: find.text('MISS'),
-    );
-    expect(missInInputButtons, findsOneWidget);
-  });
+      final missInInputButtons = find.descendant(
+        of: find.byType(PracticeInputButtonsWidget),
+        matching: find.text('MISS'),
+      );
+      expect(missInInputButtons, findsOneWidget);
+    },
+  );
 
-  testWidgets('19b. PracticeInputButtonsWidget contains MISS for bobs27',
-      (tester) async {
+  testWidgets('19b. PracticeInputButtonsWidget contains MISS for bobs27', (
+    tester,
+  ) async {
     final gs = _practiceState(gameType: GameType.bobs27);
     final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(_buildApp(notifier));
@@ -980,22 +1142,24 @@ void main() {
     expect(missInInputButtons, findsOneWidget);
   });
 
-  testWidgets('19c. PracticeInputButtonsWidget uses DartInputGridWidget for checkoutPractice',
-      (tester) async {
-    tester.view.physicalSize = const Size(800, 1600);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    final gs = _practiceState(gameType: GameType.checkoutPractice);
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+  testWidgets(
+    '19c. PracticeInputButtonsWidget uses DartInputGridWidget for checkoutPractice',
+    (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final gs = _practiceState(gameType: GameType.checkoutPractice);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    final gridInInputButtons = find.descendant(
-      of: find.byType(PracticeInputButtonsWidget),
-      matching: find.byType(DartInputGridWidget),
-    );
-    expect(gridInInputButtons, findsOneWidget);
-  });
+      final gridInInputButtons = find.descendant(
+        of: find.byType(PracticeInputButtonsWidget),
+        matching: find.byType(DartInputGridWidget),
+      );
+      expect(gridInInputButtons, findsOneWidget);
+    },
+  );
 
   // ── 20. Manual "End Drill" navigates to the post-game summary ────────────
   //
@@ -1007,175 +1171,192 @@ void main() {
   // the menu handler's `context.go(postGame)` doesn't race with the
   // listener.
 
-  testWidgets('20. End Drill menu navigates to post-game summary (#289, #291)',
-      (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(
-          () => _FakeActivePracticeNotifier(
-            _activeState(
-              gameState: _practiceState(
-                gameType: GameType.bobs27,
-                isComplete: false,
+  testWidgets(
+    '20. End Drill menu navigates to post-game summary (#289, #291)',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          activePracticeProvider.overrideWith(
+            () => _FakeActivePracticeNotifier(
+              _activeState(
+                gameState: _practiceState(
+                  gameType: GameType.bobs27,
+                  isComplete: false,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(_buildAppWithContainer(container));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_buildAppWithContainer(container));
+      await tester.pumpAndSettle();
 
-    final notifier = container
-        .read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
+      final notifier = container.read(
+        activePracticeProvider('game-1').notifier,
+      ) as _FakeActivePracticeNotifier;
 
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('End Drill'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('End Drill'));
+      await tester.pumpAndSettle();
 
-    expect(notifier.endDrillCalls, 1);
-    expect(find.text('post-game:game-1'), findsOneWidget,
-        reason: 'manual end-drill now routes to the post-game summary');
-    expect(find.text('home'), findsNothing,
-        reason: 'no longer dropping the drill on the floor at home');
-  });
+      expect(notifier.endDrillCalls, 1);
+      expect(
+        find.text('post-game:game-1'),
+        findsOneWidget,
+        reason: 'manual end-drill now routes to the post-game summary',
+      );
+      expect(
+        find.text('home'),
+        findsNothing,
+        reason: 'no longer dropping the drill on the floor at home',
+      );
+    },
+  );
 
   // ── 21. Manual completion with wasEndedManually skips post-game nav ──────
 
   testWidgets(
-      '21. Completion with wasEndedManually=true does not navigate to post-game',
-      (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(
-          () => _FakeActivePracticeNotifier(
-            _activeState(
-              gameState: _practiceState(
-                gameType: GameType.aroundTheClock,
-                isComplete: false,
+    '21. Completion with wasEndedManually=true does not navigate to post-game',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          activePracticeProvider.overrideWith(
+            () => _FakeActivePracticeNotifier(
+              _activeState(
+                gameState: _practiceState(
+                  gameType: GameType.aroundTheClock,
+                  isComplete: false,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(_buildAppWithContainer(container));
-    await tester.pump();
+      await tester.pumpWidget(_buildAppWithContainer(container));
+      await tester.pump();
 
-    final notifier = container
-        .read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
+      final notifier = container.read(
+        activePracticeProvider('game-1').notifier,
+      ) as _FakeActivePracticeNotifier;
 
-    final completeGs = _practiceState(
-      gameType: GameType.aroundTheClock,
-      isComplete: true,
-    );
-    // ignore: invalid_use_of_protected_member
-    notifier.state = AsyncValue.data(_activeState(
-      gameState: completeGs,
-      wasEndedManually: true,
-    ));
-    await tester.pumpAndSettle();
+      final completeGs = _practiceState(
+        gameType: GameType.aroundTheClock,
+        isComplete: true,
+      );
+      // ignore: invalid_use_of_protected_member
+      notifier.state = AsyncValue.data(
+        _activeState(gameState: completeGs, wasEndedManually: true),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('post-game:game-1'), findsNothing,
+      expect(
+        find.text('post-game:game-1'),
+        findsNothing,
         reason:
-            'listener must skip post-game nav when wasEndedManually is true');
-  });
+            'listener must skip post-game nav when wasEndedManually is true',
+      );
+    },
+  );
 
   // ── 22. Shanghai-on-final-dart defers nav while banner is animating ──────
 
   testWidgets(
-      '22. Shanghai completion with showShanghaiBonus delays nav by 1.3s',
-      (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(
-          () => _FakeActivePracticeNotifier(
-            _activeState(
-              gameState: _practiceState(
-                gameType: GameType.shanghai,
-                isComplete: false,
+    '22. Shanghai completion with showShanghaiBonus delays nav by 1.3s',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          activePracticeProvider.overrideWith(
+            () => _FakeActivePracticeNotifier(
+              _activeState(
+                gameState: _practiceState(
+                  gameType: GameType.shanghai,
+                  isComplete: false,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(_buildAppWithContainer(container));
-    await tester.pump();
+      await tester.pumpWidget(_buildAppWithContainer(container));
+      await tester.pump();
 
-    final notifier = container
-        .read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
-    final completeGs = _practiceState(
-      gameType: GameType.shanghai,
-      isComplete: true,
-    );
-    // ignore: invalid_use_of_protected_member
-    notifier.state = AsyncValue.data(_activeState(
-      gameState: completeGs,
-      showShanghaiBonus: true,
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      final notifier = container.read(
+        activePracticeProvider('game-1').notifier,
+      ) as _FakeActivePracticeNotifier;
+      final completeGs = _practiceState(
+        gameType: GameType.shanghai,
+        isComplete: true,
+      );
+      // ignore: invalid_use_of_protected_member
+      notifier.state = AsyncValue.data(
+        _activeState(gameState: completeGs, showShanghaiBonus: true),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // Still on the practice board because the 1.3s delay hasn't elapsed.
-    expect(find.text('post-game:game-1'), findsNothing,
-        reason: 'nav must be deferred while Shanghai banner is animating');
+      // Still on the practice board because the 1.3s delay hasn't elapsed.
+      expect(
+        find.text('post-game:game-1'),
+        findsNothing,
+        reason: 'nav must be deferred while Shanghai banner is animating',
+      );
 
-    await tester.pump(const Duration(milliseconds: 900));
-    await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pumpAndSettle();
 
-    expect(find.text('post-game:game-1'), findsOneWidget,
-        reason: 'nav fires after the banner animation delay');
-  });
+      expect(
+        find.text('post-game:game-1'),
+        findsOneWidget,
+        reason: 'nav fires after the banner animation delay',
+      );
+    },
+  );
 
   // ── 23. Non-Shanghai completion navigates immediately ────────────────────
 
   testWidgets(
-      '23. Non-shanghai completion navigates to post-game immediately',
-      (tester) async {
-    final container = ProviderContainer(
-      overrides: [
-        activePracticeProvider.overrideWith(
-          () => _FakeActivePracticeNotifier(
-            _activeState(
-              gameState: _practiceState(
-                gameType: GameType.aroundTheClock,
-                isComplete: false,
+    '23. Non-shanghai completion navigates to post-game immediately',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [
+          activePracticeProvider.overrideWith(
+            () => _FakeActivePracticeNotifier(
+              _activeState(
+                gameState: _practiceState(
+                  gameType: GameType.aroundTheClock,
+                  isComplete: false,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(_buildAppWithContainer(container));
-    await tester.pump();
+      await tester.pumpWidget(_buildAppWithContainer(container));
+      await tester.pump();
 
-    final notifier = container
-        .read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
-    final completeGs = _practiceState(
-      gameType: GameType.aroundTheClock,
-      isComplete: true,
-    );
-    // ignore: invalid_use_of_protected_member
-    notifier.state =
-        AsyncValue.data(_activeState(gameState: completeGs));
-    await tester.pumpAndSettle();
+      final notifier = container.read(
+        activePracticeProvider('game-1').notifier,
+      ) as _FakeActivePracticeNotifier;
+      final completeGs = _practiceState(
+        gameType: GameType.aroundTheClock,
+        isComplete: true,
+      );
+      // ignore: invalid_use_of_protected_member
+      notifier.state = AsyncValue.data(_activeState(gameState: completeGs));
+      await tester.pumpAndSettle();
 
-    expect(find.text('post-game:game-1'), findsOneWidget);
-  });
+      expect(find.text('post-game:game-1'), findsOneWidget);
+    },
+  );
 
   // ── 23. Bob's 27 displayedRound stays on just-played round (#258) ────────
   //
@@ -1186,8 +1367,9 @@ void main() {
   // locked grid — looks like input was silently swallowed. The page now
   // shows the just-played round during that gap.
 
-  testWidgets("23. Bob's 27: shows just-played round while turn is locked",
-      (tester) async {
+  testWidgets("23. Bob's 27: shows just-played round while turn is locked", (
+    tester,
+  ) async {
     // Mid-round state: 2 darts thrown, practiceRound still 1, turn active.
     // Expect target label "D1" and round indicator "1 / 21" (21 rounds incl.
     // the Double-Bull finale, #588).
@@ -1201,16 +1383,15 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          activePracticeProvider.overrideWith(() => notifierMid),
-        ],
+        overrides: [activePracticeProvider.overrideWith(() => notifierMid)],
         child: MaterialApp.router(
           localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
+          builder: withFlutterAppTheme,
+          theme: materialUiTestTheme(),
           routerConfig: GoRouter(
             initialLocation: '/practice-board/game-1',
             routes: _testRoutes(),
@@ -1223,8 +1404,9 @@ void main() {
     expect(find.text('ROUND 1 / 21'), findsOneWidget);
   });
 
-  testWidgets("23a. Bob's 27: bull round shows DB target and ROUND 21 / 21",
-      (tester) async {
+  testWidgets("23a. Bob's 27: bull round shows DB target and ROUND 21 / 21", (
+    tester,
+  ) async {
     // The Double-Bull finale (#588): round 21 targets the bull, so the label
     // reads "DB" (not "D21") and the progress reads "21 / 21".
     final gsBull = _practiceState(
@@ -1237,16 +1419,15 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          activePracticeProvider.overrideWith(() => notifier),
-        ],
+        overrides: [activePracticeProvider.overrideWith(() => notifier)],
         child: MaterialApp.router(
           localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
+          builder: withFlutterAppTheme,
+          theme: materialUiTestTheme(),
           routerConfig: GoRouter(
             initialLocation: '/practice-board/game-1',
             routes: _testRoutes(),
@@ -1274,20 +1455,18 @@ void main() {
       dartsThrownInTurn: dartsThrownInTurn,
       competitor: _practiceCompetitor(dartThrows: dartThrows),
     );
-    final notifier =
-        _FakeActivePracticeNotifier(_activeState(gameState: gs));
+    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          activePracticeProvider.overrideWith(() => notifier),
-        ],
+        overrides: [activePracticeProvider.overrideWith(() => notifier)],
         child: MaterialApp.router(
           localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+            ...AppLocalizations.localizationsDelegates,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
+          builder: withFlutterAppTheme,
+          theme: materialUiTestTheme(),
           routerConfig: GoRouter(
             initialLocation: '/practice-board/game-1',
             routes: _testRoutes(),
@@ -1298,9 +1477,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-      'Checkout Practice: ROUND counter derives from darts thrown',
-      (tester) async {
+  testWidgets('Checkout Practice: ROUND counter derives from darts thrown', (
+    tester,
+  ) async {
     await _pumpCheckoutPractice(
       tester,
       dartsThrownInTurn: 0,
@@ -1309,9 +1488,9 @@ void main() {
     expect(find.text('ROUND 1'), findsOneWidget);
   });
 
-  testWidgets(
-      'Checkout Practice: ROUND stays on attempt 1 while mid-turn',
-      (tester) async {
+  testWidgets('Checkout Practice: ROUND stays on attempt 1 while mid-turn', (
+    tester,
+  ) async {
     await _pumpCheckoutPractice(
       tester,
       dartsThrownInTurn: 1,
@@ -1321,239 +1500,266 @@ void main() {
   });
 
   testWidgets(
-      'Checkout Practice: ROUND advances to 2 after NEXT ROUND (#261)',
-      (tester) async {
-    // 3 darts logged from attempt 1, dartsThrownInTurn reset by TurnEnded.
-    // Should display attempt 2.
-    await _pumpCheckoutPractice(
-      tester,
-      dartsThrownInTurn: 0,
-      dartThrows: const ['T20', 'T20', 'DB'],
-    );
-    expect(find.text('ROUND 2'), findsOneWidget);
-    expect(find.text('ROUND 1'), findsNothing);
-  });
+    'Checkout Practice: ROUND advances to 2 after NEXT ROUND (#261)',
+    (tester) async {
+      // 3 darts logged from attempt 1, dartsThrownInTurn reset by TurnEnded.
+      // Should display attempt 2.
+      await _pumpCheckoutPractice(
+        tester,
+        dartsThrownInTurn: 0,
+        dartThrows: const ['T20', 'T20', 'DB'],
+      );
+      expect(find.text('ROUND 2'), findsOneWidget);
+      expect(find.text('ROUND 1'), findsNothing);
+    },
+  );
 
   // ── 23e. Checkout Practice ROUND label semantics (#327) ─────────────────
 
   testWidgets(
-      'Checkout Practice: status bar shows "ROUND N" without misleading "/ M" denominator',
-      (tester) async {
-    // Even with a target-successes quota set, the status bar must NOT pair
-    // attempt count with success target — they're different units.
-    await tester.binding.setSurfaceSize(const Size(800, 1200));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final gs = _practiceState(
-      gameType: GameType.checkoutPractice,
-      checkoutTargetSuccesses: 3,
-      dartsThrownInTurn: 0,
-      competitor: _practiceCompetitor(
-        dartThrows: const ['T20', 'T20', 'DB', 'T20', 'T20', 'DB'],
-      ),
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [activePracticeProvider.overrideWith(() => notifier)],
-        child: MaterialApp.router(
-          localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-          supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
-          routerConfig: GoRouter(
-            initialLocation: '/practice-board/game-1',
-            routes: _testRoutes(),
+    'Checkout Practice: status bar shows "ROUND N" without misleading "/ M" denominator',
+    (tester) async {
+      // Even with a target-successes quota set, the status bar must NOT pair
+      // attempt count with success target — they're different units.
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final gs = _practiceState(
+        gameType: GameType.checkoutPractice,
+        checkoutTargetSuccesses: 3,
+        dartsThrownInTurn: 0,
+        competitor: _practiceCompetitor(
+          dartThrows: const ['T20', 'T20', 'DB', 'T20', 'T20', 'DB'],
+        ),
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [activePracticeProvider.overrideWith(() => notifier)],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              ...AppLocalizations.localizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: kSupportedLocales,
+            builder: withFlutterAppTheme,
+            theme: materialUiTestTheme(),
+            routerConfig: GoRouter(
+              initialLocation: '/practice-board/game-1',
+              routes: _testRoutes(),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    // 6 darts of round 1 + round 2 (3 each); after the 2nd TurnEnded
-    // dartsThrownInTurn=0 with 6 darts → displayedRound=3.
-    expect(find.text('ROUND 3'), findsOneWidget);
-    expect(find.text('ROUND 3 / 3'), findsNothing,
-        reason: 'success target must NOT appear as round denominator');
-    expect(find.text('ROUND 4 / 3'), findsNothing);
-  });
+      // 6 darts of round 1 + round 2 (3 each); after the 2nd TurnEnded
+      // dartsThrownInTurn=0 with 6 darts → displayedRound=3.
+      expect(find.text('ROUND 3'), findsOneWidget);
+      expect(
+        find.text('ROUND 3 / 3'),
+        findsNothing,
+        reason: 'success target must NOT appear as round denominator',
+      );
+      expect(find.text('ROUND 4 / 3'), findsNothing);
+    },
+  );
 
   testWidgets(
-      'Checkout Practice: secondary metric surfaces Success X/M when quota set',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1200));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final gs = _practiceState(
-      gameType: GameType.checkoutPractice,
-      checkoutTargetSuccesses: 3,
-      dartsThrownInTurn: 1,
-      competitor: _practiceCompetitor(
-        dartThrows: const ['T20', 'T20', 'DB', 'T20'],
-        practiceSuccesses: 1,
-      ),
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [activePracticeProvider.overrideWith(() => notifier)],
-        child: MaterialApp.router(
-          localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-          supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
-          routerConfig: GoRouter(
-            initialLocation: '/practice-board/game-1',
-            routes: _testRoutes(),
+    'Checkout Practice: secondary metric surfaces Success X/M when quota set',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final gs = _practiceState(
+        gameType: GameType.checkoutPractice,
+        checkoutTargetSuccesses: 3,
+        dartsThrownInTurn: 1,
+        competitor: _practiceCompetitor(
+          dartThrows: const ['T20', 'T20', 'DB', 'T20'],
+          practiceSuccesses: 1,
+        ),
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [activePracticeProvider.overrideWith(() => notifier)],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              ...AppLocalizations.localizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: kSupportedLocales,
+            builder: withFlutterAppTheme,
+            theme: materialUiTestTheme(),
+            routerConfig: GoRouter(
+              initialLocation: '/practice-board/game-1',
+              routes: _testRoutes(),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Success 1/3 · 1 dart thrown'), findsOneWidget);
-  });
+      expect(find.text('Success 1/3 · 1 dart thrown'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'Checkout Practice: secondary metric omits Success line in infinite mode',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1200));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    final gs = _practiceState(
-      gameType: GameType.checkoutPractice,
-      // checkoutTargetSuccesses left null → ∞ mode
-      dartsThrownInTurn: 2,
-      competitor: _practiceCompetitor(
-        dartThrows: const ['T20', 'T20'],
-      ),
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [activePracticeProvider.overrideWith(() => notifier)],
-        child: MaterialApp.router(
-          localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-          supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
-          routerConfig: GoRouter(
-            initialLocation: '/practice-board/game-1',
-            routes: _testRoutes(),
+    'Checkout Practice: secondary metric omits Success line in infinite mode',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final gs = _practiceState(
+        gameType: GameType.checkoutPractice,
+        // checkoutTargetSuccesses left null → ∞ mode
+        dartsThrownInTurn: 2,
+        competitor: _practiceCompetitor(dartThrows: const ['T20', 'T20']),
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [activePracticeProvider.overrideWith(() => notifier)],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              ...AppLocalizations.localizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: kSupportedLocales,
+            builder: withFlutterAppTheme,
+            theme: materialUiTestTheme(),
+            routerConfig: GoRouter(
+              initialLocation: '/practice-board/game-1',
+              routes: _testRoutes(),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('2 darts thrown'), findsOneWidget);
-    expect(find.textContaining('Success'), findsNothing);
-  });
+      expect(find.text('2 darts thrown'), findsOneWidget);
+      expect(find.textContaining('Success'), findsNothing);
+    },
+  );
 
   // ── 23d. Checkout Practice: "N darts thrown" is per-round (#328) ─────────
 
   testWidgets(
-      'Checkout Practice: "darts thrown" counts only the CURRENT round',
-      (tester) async {
-    // After round 1 (3 darts thrown, NEXT ROUND tapped → dartsThrownInTurn=0),
-    // round 2 starts with 1 dart thrown so far. Pre-#328 the secondary line
-    // would show "4 darts thrown" (session-cumulative); post-fix it shows
-    // "1 dart thrown" (current attempt only).
-    await _pumpCheckoutPractice(
-      tester,
-      dartsThrownInTurn: 1,
-      dartThrows: const ['T20', 'T20', 'DB', 'T20'],
-    );
-    expect(find.text('1 dart thrown'), findsOneWidget);
-    expect(find.text('4 darts thrown'), findsNothing,
-        reason: 'must NOT show session-cumulative count');
-  });
+    'Checkout Practice: "darts thrown" counts only the CURRENT round',
+    (tester) async {
+      // After round 1 (3 darts thrown, NEXT ROUND tapped → dartsThrownInTurn=0),
+      // round 2 starts with 1 dart thrown so far. Pre-#328 the secondary line
+      // would show "4 darts thrown" (session-cumulative); post-fix it shows
+      // "1 dart thrown" (current attempt only).
+      await _pumpCheckoutPractice(
+        tester,
+        dartsThrownInTurn: 1,
+        dartThrows: const ['T20', 'T20', 'DB', 'T20'],
+      );
+      expect(find.text('1 dart thrown'), findsOneWidget);
+      expect(
+        find.text('4 darts thrown'),
+        findsNothing,
+        reason: 'must NOT show session-cumulative count',
+      );
+    },
+  );
 
   testWidgets(
-      'Checkout Practice: "darts thrown" resets to 0 at start of new round',
-      (tester) async {
-    // Right after NEXT ROUND fires TurnEnded: dartsThrownInTurn=0, dartThrows
-    // still contains round 1's 3 darts.
-    await _pumpCheckoutPractice(
-      tester,
-      dartsThrownInTurn: 0,
-      dartThrows: const ['T20', 'T20', 'DB'],
-    );
-    expect(find.text('0 darts thrown'), findsOneWidget);
-  });
+    'Checkout Practice: "darts thrown" resets to 0 at start of new round',
+    (tester) async {
+      // Right after NEXT ROUND fires TurnEnded: dartsThrownInTurn=0, dartThrows
+      // still contains round 1's 3 darts.
+      await _pumpCheckoutPractice(
+        tester,
+        dartsThrownInTurn: 0,
+        dartThrows: const ['T20', 'T20', 'DB'],
+      );
+      expect(find.text('0 darts thrown'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'Checkout Practice: bust pad sentinels are excluded from per-round count',
-      (tester) async {
-    // 1-dart bust: engine appends ['T20', '', ''] and sets dartsThrownInTurn=3.
-    // User threw 1 real dart; display must show "1 dart thrown" not "3".
-    await _pumpCheckoutPractice(
-      tester,
-      dartsThrownInTurn: 3,
-      dartThrows: const ['T20', '', ''],
-    );
-    expect(find.text('1 dart thrown'), findsOneWidget);
-    expect(find.text('3 darts thrown'), findsNothing,
-        reason: 'sentinel pads must not inflate the per-round count (#261)');
-  });
+    'Checkout Practice: bust pad sentinels are excluded from per-round count',
+    (tester) async {
+      // 1-dart bust: engine appends ['T20', '', ''] and sets dartsThrownInTurn=3.
+      // User threw 1 real dart; display must show "1 dart thrown" not "3".
+      await _pumpCheckoutPractice(
+        tester,
+        dartsThrownInTurn: 3,
+        dartThrows: const ['T20', '', ''],
+      );
+      expect(find.text('1 dart thrown'), findsOneWidget);
+      expect(
+        find.text('3 darts thrown'),
+        findsNothing,
+        reason: 'sentinel pads must not inflate the per-round count (#261)',
+      );
+    },
+  );
 
   testWidgets(
-      "23b. Bob's 27: post-3rd-dart shows just-played round, not the next one",
-      (tester) async {
-    // Engine state right after the 3rd dart of round 1 (miss path):
-    // engine has bumped practiceRound to 2, dartsThrownInTurn = 3, score
-    // adjusted. The page must keep the UI on round 1 / D1 until NEXT ROUND
-    // fires TurnStarted.
-    final gsTurnEnded = _practiceState(
-      gameType: GameType.bobs27,
-      dartsThrownInTurn: 3,
-      competitor: _practiceCompetitor(
-        practiceRound: 2,
-        dartThrows: const ['MISS', 'MISS', 'MISS'],
-      ),
-    );
-    final notifierEnded = _FakeActivePracticeNotifier(
-      _activeState(gameState: gsTurnEnded),
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          activePracticeProvider.overrideWith(() => notifierEnded),
-        ],
-        child: MaterialApp.router(
-          localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-          supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
-          routerConfig: GoRouter(
-            initialLocation: '/practice-board/game-1',
-            routes: _testRoutes(),
+    "23b. Bob's 27: post-3rd-dart shows just-played round, not the next one",
+    (tester) async {
+      // Engine state right after the 3rd dart of round 1 (miss path):
+      // engine has bumped practiceRound to 2, dartsThrownInTurn = 3, score
+      // adjusted. The page must keep the UI on round 1 / D1 until NEXT ROUND
+      // fires TurnStarted.
+      final gsTurnEnded = _practiceState(
+        gameType: GameType.bobs27,
+        dartsThrownInTurn: 3,
+        competitor: _practiceCompetitor(
+          practiceRound: 2,
+          dartThrows: const ['MISS', 'MISS', 'MISS'],
+        ),
+      );
+      final notifierEnded = _FakeActivePracticeNotifier(
+        _activeState(gameState: gsTurnEnded),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [activePracticeProvider.overrideWith(() => notifierEnded)],
+          child: MaterialApp.router(
+            localizationsDelegates: [
+              ...AppLocalizations.localizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: kSupportedLocales,
+            builder: withFlutterAppTheme,
+            theme: materialUiTestTheme(),
+            routerConfig: GoRouter(
+              initialLocation: '/practice-board/game-1',
+              routes: _testRoutes(),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('D1'), findsOneWidget,
-        reason: 'Target stays on just-played D1, not the engine-bumped D2.');
-    expect(find.text('ROUND 1 / 21'), findsOneWidget,
-        reason: 'Round indicator stays at 1/21 until NEXT ROUND.');
-    expect(find.text('D2'), findsNothing);
-  });
+      expect(
+        find.text('D1'),
+        findsOneWidget,
+        reason: 'Target stays on just-played D1, not the engine-bumped D2.',
+      );
+      expect(
+        find.text('ROUND 1 / 21'),
+        findsOneWidget,
+        reason: 'Round indicator stays at 1/21 until NEXT ROUND.',
+      );
+      expect(find.text('D2'), findsNothing);
+    },
+  );
 
   // ── Camera-first: hero target + dart band, no dartboard highlight (#445) ─────
 
-  testWidgets('Camera-first shows the hero target and prominent dart band',
-      (tester) async {
+  testWidgets('Camera-first shows the hero target and prominent dart band', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(
       gameType: GameType.aroundTheClock,
-      competitor: _practiceCompetitor(currentTarget: 14, dartThrows: const ['1']),
+      competitor: _practiceCompetitor(
+        currentTarget: 14,
+        dartThrows: const ['1'],
+      ),
       dartsThrownInTurn: 1,
     );
     final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
@@ -1571,8 +1777,9 @@ void main() {
     expect(find.byIcon(Icons.navigation), findsNothing);
   });
 
-  testWidgets('Camera-first multi-player ATC shows the other-players strip',
-      (tester) async {
+  testWidgets('Camera-first multi-player ATC shows the other-players strip', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(gameType: GameType.aroundTheClock).copyWith(
       competitors: [
@@ -1595,8 +1802,9 @@ void main() {
     expect(find.text('ALICE'), findsNothing);
   });
 
-  testWidgets('Camera-first solo drill shows no other-players strip',
-      (tester) async {
+  testWidgets('Camera-first solo drill shows no other-players strip', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(
       gameType: GameType.catch40,
@@ -1611,46 +1819,49 @@ void main() {
   });
 
   testWidgets(
-      'Camera-first correction sheet stays usable after the turn ends (#438)',
-      (tester) async {
-    _setTallViewport(tester);
-    // Turn fully thrown (3 darts) → engine set turnActive=false but the turn is
-    // not yet advanced. Tapping a recorded dart must still let the player
-    // correct it; the segment buttons must NOT be disabled by turnActive.
-    final gs = GameState(
-      gameId: 'game-1',
-      gameType: GameType.aroundTheClock,
-      competitors: [
-        _practiceCompetitor(
-          currentTarget: 5,
-          dartThrows: const ['T18', 'T19', 'T20'],
-        ),
-      ],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 3,
-      isComplete: false,
-      turnActive: false,
-    );
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildAppCameraFirst(notifier));
-    await tester.pumpAndSettle();
+    'Camera-first correction sheet stays usable after the turn ends (#438)',
+    (tester) async {
+      _setTallViewport(tester);
+      // Turn fully thrown (3 darts) → engine set turnActive=false but the turn is
+      // not yet advanced. Tapping a recorded dart must still let the player
+      // correct it; the segment buttons must NOT be disabled by turnActive.
+      final gs = GameState(
+        gameId: 'game-1',
+        gameType: GameType.aroundTheClock,
+        competitors: [
+          _practiceCompetitor(
+            currentTarget: 5,
+            dartThrows: const ['T18', 'T19', 'T20'],
+          ),
+        ],
+        currentTurnIndex: 0,
+        dartsThrownInTurn: 3,
+        isComplete: false,
+        turnActive: false,
+      );
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildAppCameraFirst(notifier));
+      await tester.pumpAndSettle();
 
-    // Tap the 3rd recorded dart to open its correction sheet.
-    await tester.tap(find.text('T20'));
-    await tester.pumpAndSettle();
-    expect(find.text('Correct dart 3'), findsOneWidget);
+      // Tap the 3rd recorded dart to open its correction sheet.
+      await tester.tap(find.text('T20'));
+      await tester.pumpAndSettle();
+      expect(find.text('Correct dart 3'), findsOneWidget);
 
-    // The segment buttons must be live: tapping MISS corrects dart 3.
-    await tester.tap(find.text('MISS'));
-    await tester.pumpAndSettle();
+      // The segment buttons must be live: tapping MISS corrects dart 3.
+      await tester.tap(find.text('MISS'));
+      await tester.pumpAndSettle();
 
-    expect(notifier.corrections, [(2, 'MISS')]);
-    expect(find.text('Correct dart 3'), findsNothing,
-        reason: 'sheet pops after a successful correction');
-  });
+      expect(notifier.corrections, [(2, 'MISS')]);
+      expect(
+        find.text('Correct dart 3'),
+        findsNothing,
+        reason: 'sheet pops after a successful correction',
+      );
+    },
+  );
 
-  testWidgets(
-      'ATC correction sheet offers the full board, not just the advanced '
+  testWidgets('ATC correction sheet offers the full board, not just the advanced '
       'target (#500)', (tester) async {
     _setTallViewport(tester);
     // A false positive on target 18 advanced the game to 19. The recorded dart
@@ -1660,10 +1871,7 @@ void main() {
       gameId: 'game-1',
       gameType: GameType.aroundTheClock,
       competitors: [
-        _practiceCompetitor(
-          currentTarget: 19,
-          dartThrows: const ['18'],
-        ),
+        _practiceCompetitor(currentTarget: 19, dartThrows: const ['18']),
       ],
       currentTurnIndex: 0,
       dartsThrownInTurn: 1,
@@ -1695,106 +1903,123 @@ void main() {
     GameType.bobs27,
   ]) {
     testWidgets(
-        'Camera-first $gameType: adding a missed dart opens the full board '
-        '(#799)', (tester) async {
-      _setTallViewport(tester);
-      final gs = _practiceState(
-        gameType: gameType,
-        competitor: _practiceCompetitor(dartThrows: const ['3']),
-        dartsThrownInTurn: 1,
-      ).copyWith(turnActive: true);
-      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-      await tester.pumpWidget(_buildAppCameraFirst(notifier));
-      await tester.pumpAndSettle();
+      'Camera-first $gameType: adding a missed dart opens the full board '
+      '(#799)',
+      (tester) async {
+        _setTallViewport(tester);
+        final gs = _practiceState(
+          gameType: gameType,
+          competitor: _practiceCompetitor(dartThrows: const ['3']),
+          dartsThrownInTurn: 1,
+        ).copyWith(turnActive: true);
+        final notifier = _FakeActivePracticeNotifier(
+          _activeState(gameState: gs),
+        );
+        await tester.pumpWidget(_buildAppCameraFirst(notifier));
+        await tester.pumpAndSettle();
 
-      // Empty slot 2 → manual entry for a dart the camera missed.
-      await tester.tap(find.byIcon(Icons.add_circle_outline).first);
-      await tester.pumpAndSettle();
-      expect(find.text('Enter dart'), findsOneWidget);
+        // Empty slot 2 → manual entry for a dart the camera missed.
+        await tester.tap(find.byIcon(Icons.add_circle_outline).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Enter dart'), findsOneWidget);
 
-      // Same full picker as correction — not the target-scoped bar, so a dart
-      // on another number is recorded as that number, not forced to MISS.
-      expect(find.byType(DartInputGridWidget), findsOneWidget);
-      expect(find.text('D-3'), findsNothing);
-      expect(find.text('Double 3'), findsNothing);
-      tester
-          .widget<DartInputGridWidget>(find.byType(DartInputGridWidget))
-          .onSegmentTapped('17');
-      await tester.pumpAndSettle();
+        // Same full picker as correction — not the target-scoped bar, so a dart
+        // on another number is recorded as that number, not forced to MISS.
+        expect(find.byType(DartInputGridWidget), findsOneWidget);
+        expect(find.text('D-3'), findsNothing);
+        expect(find.text('Double 3'), findsNothing);
+        tester
+            .widget<DartInputGridWidget>(find.byType(DartInputGridWidget))
+            .onSegmentTapped('17');
+        await tester.pumpAndSettle();
 
-      expect(notifier.processedDarts, ['17']);
-      expect(notifier.corrections, isEmpty);
-    });
+        expect(notifier.processedDarts, ['17']);
+        expect(notifier.corrections, isEmpty);
+      },
+    );
   }
 
   Finder inSheet(Finder f) =>
       find.descendant(of: find.byType(BottomSheet), matching: f);
   // The target display can show the same text as a dart badge.
   Finder inBar(String text) => find.descendant(
-      of: find.byType(GameStatusBarWidget), matching: find.text(text));
+    of: find.byType(GameStatusBarWidget),
+    matching: find.text(text),
+  );
 
   testWidgets(
-      'Manual ATC: tapping a recorded dart corrects it with the bar for the '
-      'target it was thrown at (#799)', (tester) async {
-    _setTallViewport(tester);
-    // D5 was a hit: the live target already moved on to 6.
-    final gs = _practiceState(
-      gameType: GameType.aroundTheClock,
-      competitor: _practiceCompetitor(currentTarget: 6, dartThrows: const ['D5']),
-      dartsThrownInTurn: 1,
-    ).copyWith(turnActive: true);
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs))
-      ..targetBefore = 5;
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+    'Manual ATC: tapping a recorded dart corrects it with the bar for the '
+    'target it was thrown at (#799)',
+    (tester) async {
+      _setTallViewport(tester);
+      // D5 was a hit: the live target already moved on to 6.
+      final gs = _practiceState(
+        gameType: GameType.aroundTheClock,
+        competitor: _practiceCompetitor(
+          currentTarget: 6,
+          dartThrows: const ['D5'],
+        ),
+        dartsThrownInTurn: 1,
+      ).copyWith(turnActive: true);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs))
+        ..targetBefore = 5;
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    // Empty slots stay inert in manual mode: no "+" to add a dart.
-    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+      // Empty slots stay inert in manual mode: no "+" to add a dart.
+      expect(find.byIcon(Icons.add_circle_outline), findsNothing);
 
-    await tester.tap(inBar('D5'));
-    await tester.pumpAndSettle();
-    expect(find.text('Correct dart 1'), findsOneWidget);
-    expect(notifier.targetBeforeQueries, [0]);
+      await tester.tap(inBar('D5'));
+      await tester.pumpAndSettle();
+      expect(find.text('Correct dart 1'), findsOneWidget);
+      expect(notifier.targetBeforeQueries, [0]);
 
-    // The live-entry bar, scoped to 5 (not the advanced 6), and no full grid.
-    expect(inSheet(find.byType(DartInputGridWidget)), findsNothing);
-    expect(inSheet(find.text('D-6')), findsNothing);
-    await tester.tap(inSheet(find.text('S-5')));
-    await tester.pumpAndSettle();
+      // The live-entry bar, scoped to 5 (not the advanced 6), and no full grid.
+      expect(inSheet(find.byType(DartInputGridWidget)), findsNothing);
+      expect(inSheet(find.text('D-6')), findsNothing);
+      await tester.tap(inSheet(find.text('S-5')));
+      await tester.pumpAndSettle();
 
-    expect(notifier.corrections, [(0, '5')]);
-    expect(find.text('Correct dart 1'), findsNothing);
-  });
+      expect(notifier.corrections, [(0, '5')]);
+      expect(find.text('Correct dart 1'), findsNothing);
+    },
+  );
 
   testWidgets(
-      'Manual Shanghai: a dart stays correctable after the 3rd dart, until '
-      'NEXT ROUND (#799, #438)', (tester) async {
-    _setTallViewport(tester);
-    final gs = _practiceState(
-      gameType: GameType.shanghai,
-      competitor: _practiceCompetitor(dartThrows: const ['3', 'D3', 'T3']),
-      dartsThrownInTurn: 3,
-    ).copyWith(turnActive: false);
-    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+    'Manual Shanghai: a dart stays correctable after the 3rd dart, until '
+    'NEXT ROUND (#799, #438)',
+    (tester) async {
+      _setTallViewport(tester);
+      final gs = _practiceState(
+        gameType: GameType.shanghai,
+        competitor: _practiceCompetitor(dartThrows: const ['3', 'D3', 'T3']),
+        dartsThrownInTurn: 3,
+      ).copyWith(turnActive: false);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    await tester.tap(inBar('T3'));
-    await tester.pumpAndSettle();
-    expect(find.text('Correct dart 3'), findsOneWidget);
+      await tester.tap(inBar('T3'));
+      await tester.pumpAndSettle();
+      expect(find.text('Correct dart 3'), findsOneWidget);
 
-    await tester.tap(inSheet(find.text('MISS')));
-    await tester.pumpAndSettle();
-    expect(notifier.corrections, [(2, 'MISS')]);
-  });
+      await tester.tap(inSheet(find.text('MISS')));
+      await tester.pumpAndSettle();
+      expect(notifier.corrections, [(2, 'MISS')]);
+    },
+  );
 
-  testWidgets('Manual Doubles-Only ATC correction keeps S/T locked (#799)',
-      (tester) async {
+  testWidgets('Manual Doubles-Only ATC correction keeps S/T locked (#799)', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(
       gameType: GameType.aroundTheClock,
       aroundTheClockVariant: 'doublesOnly',
-      competitor: _practiceCompetitor(currentTarget: 6, dartThrows: const ['D5']),
+      competitor: _practiceCompetitor(
+        currentTarget: 6,
+        dartThrows: const ['D5'],
+      ),
       dartsThrownInTurn: 1,
     ).copyWith(turnActive: true);
     final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs))
@@ -1815,8 +2040,9 @@ void main() {
     expect(notifier.corrections, [(0, 'MISS')]);
   });
 
-  testWidgets("Manual Bob's 27 correction uses the doubles bar (#799)",
-      (tester) async {
+  testWidgets("Manual Bob's 27 correction uses the doubles bar (#799)", (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(
       gameType: GameType.bobs27,
@@ -1838,8 +2064,9 @@ void main() {
     expect(notifier.corrections, [(0, 'MISS')]);
   });
 
-  testWidgets('Manual Catch 40 correction uses the full board (#799)',
-      (tester) async {
+  testWidgets('Manual Catch 40 correction uses the full board (#799)', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final gs = _practiceState(
       gameType: GameType.catch40,
@@ -1861,8 +2088,9 @@ void main() {
     expect(notifier.corrections, [(0, 'D20')]);
   });
 
-  testWidgets('Manual mode shows the input buttons and dartboard highlight',
-      (tester) async {
+  testWidgets('Manual mode shows the input buttons and dartboard highlight', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final notifier = _FakeActivePracticeNotifier(_activeState());
     await tester.pumpWidget(_buildApp(notifier));
@@ -1892,22 +2120,26 @@ void main() {
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pumpAndSettle();
 
-    final notifier = container.read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
-    notifier.emit(_activeState(
-      gameState: _practiceState(
-        dartsThrownInTurn: 1,
-        competitor: _practiceCompetitor(dartThrows: const ['T20']),
+    final notifier = container.read(
+      activePracticeProvider('game-1').notifier,
+    ) as _FakeActivePracticeNotifier;
+    notifier.emit(
+      _activeState(
+        gameState: _practiceState(
+          dartsThrownInTurn: 1,
+          competitor: _practiceCompetitor(dartThrows: const ['T20']),
+        ),
       ),
-    ));
+    );
     await tester.pump();
 
     expect(sound.dartThrows, ['T20']);
     expect(sound.cues, isEmpty);
   });
 
-  testWidgets('plays bust cue on a Catch-40 bust (showBust false→true)',
-      (tester) async {
+  testWidgets('plays bust cue on a Catch-40 bust (showBust false→true)', (
+    tester,
+  ) async {
     _setTallViewport(tester);
     final sound = _FakeSoundPort();
     final fakeNotifier = _FakeActivePracticeNotifier(
@@ -1927,12 +2159,15 @@ void main() {
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pumpAndSettle();
 
-    final notifier = container.read(activePracticeProvider('game-1').notifier)
-        as _FakeActivePracticeNotifier;
-    notifier.emit(_activeState(
-      gameState: _practiceState(gameType: GameType.catch40),
-      showBust: true,
-    ));
+    final notifier = container.read(
+      activePracticeProvider('game-1').notifier,
+    ) as _FakeActivePracticeNotifier;
+    notifier.emit(
+      _activeState(
+        gameState: _practiceState(gameType: GameType.catch40),
+        showBust: true,
+      ),
+    );
     await tester.pump();
 
     expect(sound.cues, [SoundCue.bust]);
@@ -1945,8 +2180,9 @@ void main() {
   // ── Camera-first on the worst screen + font (#801) ──────────────────────────
 
   group('camera-first keeps everything on screen (#801)', () {
-    testWidgets('320x568 at font x1.5: nothing scrolls, all on screen',
-        (tester) async {
+    testWidgets('320x568 at font x1.5: nothing scrolls, all on screen', (
+      tester,
+    ) async {
       // The same body as the other three boards, so it inherits the same rule:
       // the content never scrolls, the camera gives way down to its floor, and
       // past that the content scales down rather than leaving the screen.
@@ -1963,10 +2199,15 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         find.descendant(
-            of: find.byType(CameraFirstBody), matching: find.byType(Scrollable)),
+          of: find.byType(CameraFirstBody),
+          matching: find.byType(Scrollable),
+        ),
         findsNothing,
       );
-      for (final type in [PracticeTargetDisplayWidget, ProminentDartBandWidget]) {
+      for (final type in [
+        PracticeTargetDisplayWidget,
+        ProminentDartBandWidget,
+      ]) {
         final r = tester.getRect(find.byType(type).first);
         expect(r.top, greaterThanOrEqualTo(0.0), reason: '$type');
         expect(r.bottom, lessThanOrEqualTo(568.0), reason: '$type');
@@ -1975,15 +2216,18 @@ void main() {
       expect(
         tester.getSize(find.byKey(const ValueKey('camera-stub'))).height,
         greaterThanOrEqualTo(
-            (body * kMaxCameraRegionFraction).clamp(0, kMinCameraRegionHeight) -
-                0.01),
+          (body * kMaxCameraRegionFraction).clamp(0, kMinCameraRegionHeight) -
+              0.01,
+        ),
       );
     });
   });
 
   group('status bar turn total', () {
     Finder inBar(String text) => find.descendant(
-        of: find.byType(GameStatusBarWidget), matching: find.text(text));
+      of: find.byType(GameStatusBarWidget),
+      matching: find.text(text),
+    );
 
     for (final (type, shown) in [
       (GameType.aroundTheClock, false),
@@ -1992,16 +2236,18 @@ void main() {
       (GameType.catch40, true),
       (GameType.checkoutPractice, true),
     ]) {
-      testWidgets(
-          '${type.name}: pin sum ${shown ? 'shown' : 'hidden'}',
-          (tester) async {
+      testWidgets('${type.name}: pin sum ${shown ? 'shown' : 'hidden'}', (
+        tester,
+      ) async {
         _setTallViewport(tester);
         final gs = _practiceState(
           gameType: type,
           dartsThrownInTurn: 2,
           competitor: _practiceCompetitor(dartThrows: const ['T19', '18']),
         ).copyWith(turnActive: true);
-        final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+        final notifier = _FakeActivePracticeNotifier(
+          _activeState(gameState: gs),
+        );
         await tester.pumpWidget(_buildApp(notifier));
         await tester.pumpAndSettle();
 
@@ -2029,21 +2275,30 @@ void main() {
     GameState threePlayers(GameType type) =>
         _practiceState(gameType: type).copyWith(
           competitors: [
-            _practiceCompetitor(id: 'c1', name: 'Alice', currentTarget: 4)
-                .copyWith(score: 8),
-            _practiceCompetitor(id: 'c2', name: 'Bob', currentTarget: 7)
-                .copyWith(score: 21),
-            _practiceCompetitor(id: 'c3', name: 'Cid', currentTarget: 1)
-                .copyWith(score: 1),
+            _practiceCompetitor(
+              id: 'c1',
+              name: 'Alice',
+              currentTarget: 4,
+            ).copyWith(score: 8),
+            _practiceCompetitor(
+              id: 'c2',
+              name: 'Bob',
+              currentTarget: 7,
+            ).copyWith(score: 21),
+            _practiceCompetitor(
+              id: 'c3',
+              name: 'Cid',
+              currentTarget: 1,
+            ).copyWith(score: 1),
           ],
           // Cid is up: Alice and Bob are the opponents.
           currentTurnIndex: 2,
         );
 
     Finder inStrip(String text) => find.descendant(
-          of: find.byType(PracticePlayersStripWidget),
-          matching: find.text(text),
-        );
+      of: find.byType(PracticePlayersStripWidget),
+      matching: find.text(text),
+    );
 
     testWidgets('3-player ATC shows both opponents\' targets', (tester) async {
       setPhoneViewport(tester);
@@ -2066,8 +2321,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('3-player Shanghai shows both opponents\' scores',
-        (tester) async {
+    testWidgets('3-player Shanghai shows both opponents\' scores', (
+      tester,
+    ) async {
       setPhoneViewport(tester);
       final notifier = _FakeActivePracticeNotifier(
         _activeState(gameState: threePlayers(GameType.shanghai)),
@@ -2098,38 +2354,45 @@ void main() {
 
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-          'Bob\'s 27 score is a full-contrast headline and the inputs fit '
-          'at ${scale}x text', (tester) async {
-        setPhoneViewport(tester, textScale: scale);
-        final gs = _practiceState(
-          gameType: GameType.bobs27,
-          competitor: _practiceCompetitor(currentTarget: 1, practiceRound: 1)
-              .copyWith(score: 27),
-        );
-        final notifier =
-            _FakeActivePracticeNotifier(_activeState(gameState: gs));
-        await tester.pumpWidget(_buildApp(notifier));
-        await tester.pumpAndSettle();
+        'Bob\'s 27 score is a full-contrast headline and the inputs fit '
+        'at ${scale}x text',
+        (tester) async {
+          setPhoneViewport(tester, textScale: scale);
+          final gs = _practiceState(
+            gameType: GameType.bobs27,
+            competitor: _practiceCompetitor(
+              currentTarget: 1,
+              practiceRound: 1,
+            ).copyWith(score: 27),
+          );
+          final notifier = _FakeActivePracticeNotifier(
+            _activeState(gameState: gs),
+          );
+          await tester.pumpWidget(_buildApp(notifier));
+          await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-        final scoreText = tester.widget<Text>(find.text('Score: 27'));
-        final theme = Theme.of(tester.element(find.text('Score: 27')));
-        expect(scoreText.style?.fontSize, 28);
-        expect(scoreText.style?.color, theme.colorScheme.onSurface);
+          expect(tester.takeException(), isNull);
+          final scoreText = tester.widget<Text>(find.text('Score: 27'));
+          final theme = Theme.of(tester.element(find.text('Score: 27')));
+          expect(scoreText.style?.fontSize, 28);
+          expect(scoreText.style?.color, theme.colorScheme.onSurface);
 
-        // The score and both inputs sit fully inside the viewport.
-        const screen = Rect.fromLTWH(0, 0, 412, 915);
-        for (final f in [
-          find.text('Score: 27'),
-          find.text('MISS'),
-          find.text('Double 1'),
-        ]) {
-          final r = tester.getRect(f);
-          expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+          // The score and both inputs sit fully inside the viewport.
+          const screen = Rect.fromLTWH(0, 0, 412, 915);
+          for (final f in [
+            find.text('Score: 27'),
+            find.text('MISS'),
+            find.text('Double 1'),
+          ]) {
+            final r = tester.getRect(f);
+            expect(
+              screen.contains(r.topLeft) && screen.contains(r.bottomRight),
               isTrue,
-              reason: '$f must be on screen, got $r');
-        }
-      });
+              reason: '$f must be on screen, got $r',
+            );
+          }
+        },
+      );
     }
 
     testWidgets('3-player Shanghai fits at 2.0x text', (tester) async {
@@ -2157,13 +2420,15 @@ void main() {
         final gs = type == GameType.bobs27
             ? _practiceState(
                 gameType: type,
-                competitor:
-                    _practiceCompetitor(currentTarget: 1, practiceRound: 1)
-                        .copyWith(score: 27),
+                competitor: _practiceCompetitor(
+                  currentTarget: 1,
+                  practiceRound: 1,
+                ).copyWith(score: 27),
               )
             : threePlayers(type);
-        final notifier =
-            _FakeActivePracticeNotifier(_activeState(gameState: gs));
+        final notifier = _FakeActivePracticeNotifier(
+          _activeState(gameState: gs),
+        );
         await tester.pumpWidget(_buildApp(notifier));
         await tester.pumpAndSettle();
 

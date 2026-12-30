@@ -3,13 +3,14 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_other_players_strip_widget.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    builder: withFlutterAppTheme,
+    theme: materialUiTestTheme(),
     home: Scaffold(body: child),
   );
 }

@@ -6,15 +6,14 @@
 
 import 'dart:async';
 
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/widgets/app_header.dart';
 import 'package:dart_lodge/core/widgets/stats_table_widget.dart';
@@ -68,15 +67,12 @@ Future<void> _pumpPage(
     ProviderScope(
       overrides: [
         playerProvider('p1').overrideWith((ref) async => null),
-        filteredPlayerStatsProvider(
-          'p1',
-        ).overrideWith((ref) async => stats == null ? _stats : stats()),
-        playerX01StartingScoresProvider(
-          'p1',
-        ).overrideWith((ref) async => const <int>[]),
-        playerLegHistoryProvider(
-          'p1',
-        ).overrideWith((ref) async => const <PlayerLegSnapshot>[]),
+        filteredPlayerStatsProvider('p1')
+            .overrideWith((ref) async => stats == null ? _stats : stats()),
+        playerX01StartingScoresProvider('p1')
+            .overrideWith((ref) async => const <int>[]),
+        playerLegHistoryProvider('p1')
+            .overrideWith((ref) async => const <PlayerLegSnapshot>[]),
         dartHeatmapProvider.overrideWith(
           (ref, filter) => const <DartPosition>[],
         ),
@@ -90,9 +86,8 @@ Future<void> _pumpPage(
         supportedLocales: kSupportedLocales,
         theme: AppTheme.light(),
         builder: (context, c) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: c!,
         ),
         home: const PlayerStatsPage(playerId: 'p1'),
@@ -156,20 +151,23 @@ void _expectTextIntact(
     expect(
       p.size.width,
       greaterThanOrEqualTo(widest - 0.5),
-      reason: '"$text" is squeezed below its widest word '
+      reason:
+          '"$text" is squeezed below its widest word '
           '(${p.size.width} < $widest)',
     );
-    expect(
-      p.didExceedMaxLines,
-      isFalse,
-      reason: '"$text" is truncated',
-    );
+    expect(p.didExceedMaxLines, isFalse, reason: '"$text" is truncated');
     if (checkBounds) {
       final rect = _globalRect(p);
-      expect(rect.left, greaterThanOrEqualTo(-0.5),
-          reason: '"$text" starts off screen');
-      expect(rect.right, lessThanOrEqualTo(screenWidth + 0.5),
-          reason: '"$text" overflows the screen ($rect)');
+      expect(
+        rect.left,
+        greaterThanOrEqualTo(-0.5),
+        reason: '"$text" starts off screen',
+      );
+      expect(
+        rect.right,
+        lessThanOrEqualTo(screenWidth + 0.5),
+        reason: '"$text" overflows the screen ($rect)',
+      );
     }
   }
 }
@@ -211,14 +209,18 @@ void main() {
     for (final locale in const [Locale('de'), Locale('fr'), Locale('es')]) {
       for (final scale in const [1.0, 1.4, 2.0]) {
         testWidgets('tabs, summary cards, time range and table headers stay '
-            'whole (${locale.languageCode}, ${scale}x, 412 px)',
-            (tester) async {
+            'whole (${locale.languageCode}, ${scale}x, 412 px)', (
+          tester,
+        ) async {
           await _pumpPage(tester, locale: locale, scale: scale);
           expect(tester.takeException(), isNull);
           // Tabs may scroll horizontally; each label is whole.
           _expectTextIntact(tester, find.byType(TabBar), checkBounds: false);
           _expectTextIntact(tester, find.byType(SummaryCardsRowWidget));
-          _expectTextIntact(tester, find.byWidgetPredicate((w) => w is SegmentedButton));
+          _expectTextIntact(
+            tester,
+            find.byWidgetPredicate((w) => w is SegmentedButton),
+          );
           final l10n = await AppLocalizations.delegate.load(locale);
           // The header rows of the detail table (data-row labels may wrap
           // at word boundaries; data values are numerals).
@@ -230,10 +232,9 @@ void main() {
           ]) {
             _expectTextIntact(
               tester,
-              find.ancestor(
-                of: find.text(header),
-                matching: find.byType(Row),
-              ).first,
+              find
+                  .ancestor(of: find.text(header), matching: find.byType(Row))
+                  .first,
             );
           }
           _expectTextIntact(tester, find.byType(StatsTableWidget));
@@ -273,64 +274,76 @@ void main() {
       );
       final label = tester.getRect(find.text('Games played this season'));
       final oneLine = tester.getRect(find.text('Legs'));
-      expect(label.height, greaterThan(oneLine.height * 1.5),
-          reason: 'the fixture label should wrap');
-      final tops = ['128', '104', '12']
-          .map((v) => tester.getRect(find.text(v)).top)
-          .toList();
+      expect(
+        label.height,
+        greaterThan(oneLine.height * 1.5),
+        reason: 'the fixture label should wrap',
+      );
+      final tops = [
+        '128',
+        '104',
+        '12',
+      ].map((v) => tester.getRect(find.text(v)).top).toList();
       expect(tops[1], closeTo(tops[0], 0.5));
       expect(tops[2], closeTo(tops[0], 0.5));
     });
 
-    testWidgets('stacks the summary cards when one cannot fit its share',
-        (tester) async {
+    testWidgets('stacks the summary cards when one cannot fit its share', (
+      tester,
+    ) async {
       await _pumpPage(tester, locale: const Locale('de'), scale: 2.0);
-      final values = ['100.5', '42.5%']
-          .map((v) => tester.getRect(find.text(v).first))
-          .toList();
+      final values = [
+        '100.5',
+        '42.5%',
+      ].map((v) => tester.getRect(find.text(v).first)).toList();
       expect(values[1].top, greaterThan(values[0].bottom));
     });
 
-    testWidgets('keeps the fixed-width tab row when the labels fit',
-        (tester) async {
+    testWidgets('keeps the fixed-width tab row when the labels fit', (
+      tester,
+    ) async {
       await _pumpPage(tester);
       final bar = tester.widget<TabBar>(find.byType(TabBar));
       expect(bar.isScrollable, isFalse);
     });
 
-    testWidgets('scrolls the tab row when a label does not fit',
-        (tester) async {
+    testWidgets('scrolls the tab row when a label does not fit', (
+      tester,
+    ) async {
       await _pumpPage(tester, locale: const Locale('fr'), scale: 1.4);
       final bar = tester.widget<TabBar>(find.byType(TabBar));
       expect(bar.isScrollable, isTrue);
       expect(bar.tabAlignment, TabAlignment.start);
     });
 
-    testWidgets('keeps the headline cards side by side at 1.0x',
-        (tester) async {
+    testWidgets('keeps the headline cards side by side at 1.0x', (
+      tester,
+    ) async {
       await _pumpPage(tester, locale: const Locale('de'));
-      final values = ['100.5', '42.5%']
-          .map((v) => tester.getRect(find.text(v).first))
-          .toList();
+      final values = [
+        '100.5',
+        '42.5%',
+      ].map((v) => tester.getRect(find.text(v).first)).toList();
       expect(values[1].left, greaterThan(values[0].right));
     });
   });
-group('AppHeader back button', () {
+  group('AppHeader back button', () {
     for (final (locale, label) in const [
       (Locale('en'), 'Back'),
       (Locale('de'), 'Zurück'),
       (Locale('fr'), 'Retour'),
     ]) {
-      testWidgets('is announced in the app locale (${locale.languageCode})',
-          (tester) async {
+      testWidgets('is announced in the app locale (${locale.languageCode})', (
+        tester,
+      ) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
           MaterialApp(
             locale: locale,
             localizationsDelegates: [
-          ...AppLocalizations.localizationsDelegates,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
+              ...AppLocalizations.localizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
             supportedLocales: kSupportedLocales,
             home: const Scaffold(body: AppHeader(showBack: true)),
           ),

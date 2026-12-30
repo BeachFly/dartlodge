@@ -339,14 +339,15 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
                             Icon(
                               Icons.person_add_outlined,
                               size: 14,
-                              color: AppTheme.accentForeground(context),
+                              color: cs.onSurface,
                               semanticLabel: l10n.setupAddNewPlayer,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               l10n.playersNewPlayer.toUpperCase(),
-                              style: tt.labelSmall?.copyWith(
-                                color: AppTheme.accentForeground(context),
+                              style: tt.labelMedium?.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -1015,7 +1016,6 @@ class _EmptyRoster extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final accent = AppTheme.accentForeground(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.space4),
@@ -1031,8 +1031,9 @@ class _EmptyRoster extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onAddPlayer,
               style: OutlinedButton.styleFrom(
-                foregroundColor: accent,
-                side: BorderSide(color: accent),
+                foregroundColor: cs.onSurface,
+                backgroundColor: cs.surfaceContainerHigh,
+                side: BorderSide(color: cs.outline),
                 minimumSize: const Size(0, kMinInteractiveDimension),
               ),
               icon: const Icon(Icons.person_add_outlined),

@@ -148,7 +148,7 @@ These aliases exist in `AppColors` / `AppColorsDark` but game board widgets ofte
 | `inactiveScore` | `onSurfaceVariant` (`#6B6E72`) | `onSurfaceVariant` (`#ACABAA`) | Score numeral for non-active players — *game board widgets use `cs.onSurfaceVariant` directly* |
 | `cricketClosed` | `primary` (`#006D45`) | `primaryFixed` | Cricket number closed indicator — *board widgets use `AppTheme.boardAccent(context)`* |
 | `boardAccent` | `primary` (`#006D45`) | `primaryFixed` (optionally dimmed) | Accent foreground on game boards: closed Cricket mark, keypad double/triple dots (full and simplified keypad), BULL subtext, X01 checkout route, hero metric over-line, dart-badge text, active player name and turn score. The neon is 1.2–1.3:1 on the light greys, below WCAG 1.4.11 / 1.4.3. Neon fills (NEXT, 50 BULL key, accent bars, ghost borders) stay `primaryFixed` in both themes |
-| `accentForeground` | `primary` (`#006D45`) | `primaryFixed` (optionally dimmed) | Accent text / icons on plain surfaces: post-game hero emphasised stat and badge icon, breakdown winner column, selected stats tab label, section titles such as the impact heatmap title, the variant page's LATEST PLAYED over-line and selected variant title, the player setup NEW PLAYER link, empty-roster button and active HCP chip text. Same rule as `boardAccent` (which delegates to it); neon fills (pills, accent bars, tab indicators) stay `primaryFixed` |
+| `accentForeground` | `primary` (`#006D45`) | `primaryFixed` (optionally dimmed) | Accent text / icons on plain surfaces: post-game hero emphasised stat and badge icon, breakdown winner column, selected stats tab label, section titles such as the impact heatmap title, the variant page's LATEST PLAYED over-line and selected variant title, and active HCP chip text. Same rule as `boardAccent` (which delegates to it); neon fills (pills, accent bars, tab indicators) stay `primaryFixed`. Player setup actions use `onSurface` on a `surfaceContainerHigh` treatment instead of accent green. |
 | `win` | `primary` | `primary` | Win banner, end-game highlight |
 | `winContainer` | `surfaceContainerLow` | `surfaceContainerLow` | Win screen card background |
 | `award` | `#B58A00` | `#FFC957` | Trophy / medal / 1st-place accent for icons and badges — game history winner icons, podium badges, achievement trophies. 3:1 on the light surfaces (enough for icons), not 4.5:1, so never use it for text in light |
@@ -160,6 +160,9 @@ These aliases exist in `AppColors` / `AppColorsDark` but game board widgets ofte
 `award`, `awardForeground`, `success`, `accentForeground` and `boardAccent` are brightness-aware. Reach them through the
 `AppTheme.award(context)` / `AppTheme.awardForeground(context)` / `AppTheme.success(context)` / `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)` helpers so the
 correct value resolves from the active theme at call time.
+
+The Double Bull wordmark uses `onSurface` for both text and the bull-head mark
+to keep the brand legible without relying on accent green.
 
 ### 2.7 Identity Palette (formalized exception)
 

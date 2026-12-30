@@ -75,4 +75,28 @@ void main() {
     expect(find.byType(CustomPaint), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('renders special Burma Road ring highlights', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const DartboardHighlightWidget(
+          currentTarget: null,
+          doublesOnly: false,
+          highlightDoubles: true,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      _host(
+        const DartboardHighlightWidget(
+          currentTarget: null,
+          doublesOnly: false,
+          highlightTriples: true,
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

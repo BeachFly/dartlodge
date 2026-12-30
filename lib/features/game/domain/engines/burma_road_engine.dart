@@ -41,21 +41,21 @@ class BurmaRoadEngine implements GameEngine {
       'TurnEnded' => _applyTurnEnded(state, event),
       'TurnStarted' => _applyTurnStarted(state, event),
       'GameCompleted' => EngineResult(
-          state: state.copyWith(
-            isComplete: true,
-            turnActive: false,
-            status: GameEngineStatus.completed,
-            winnerCompetitorId:
-                (event.payload['winner_competitor_id'] ??
-                        event.payload['winner_id'])
-                    as String?,
-          ),
-          outcome: LegOutcome.gameCompleted,
+        state: state.copyWith(
+          isComplete: true,
+          turnActive: false,
+          status: GameEngineStatus.completed,
           winnerCompetitorId:
               (event.payload['winner_competitor_id'] ??
                       event.payload['winner_id'])
                   as String?,
         ),
+        outcome: LegOutcome.gameCompleted,
+        winnerCompetitorId:
+            (event.payload['winner_competitor_id'] ??
+                    event.payload['winner_id'])
+                as String?,
+      ),
       _ => EngineResult(state: state, outcome: LegOutcome.none),
     };
   }
@@ -79,7 +79,7 @@ class BurmaRoadEngine implements GameEngine {
       return multiplier == 3 ? rawScore : 0;
     }
     if (target == '3 IN A BED') {
-      return (segment >= 1 && segment <= 20) || segment == 25 ? rawScore : 0;
+      return 0;
     }
 
     final targetNum = int.tryParse(target);
@@ -96,7 +96,8 @@ class BurmaRoadEngine implements GameEngine {
     if (target == '3 IN A BED') {
       if (darts.length != 3) return false;
       final number = _numberForDart(darts.first);
-      return number != null && darts.every((dart) => _numberForDart(dart) == number);
+      return number != null &&
+          darts.every((dart) => _numberForDart(dart) == number);
     }
     return darts.any((dart) => _labelMatchesTarget(dart, target));
   }
@@ -108,6 +109,19 @@ class BurmaRoadEngine implements GameEngine {
         ? int.tryParse(label.substring(1))
         : int.tryParse(label);
     return number != null && number >= 1 && number <= 20 ? number : null;
+  }
+
+  static int _scoreForDartLabel(String label) {
+    if (label == 'MISS') return 0;
+    if (label == 'SB') return 25;
+    if (label == 'DB') return 50;
+    if (label.startsWith('D')) {
+      return (int.tryParse(label.substring(1)) ?? 0) * 2;
+    }
+    if (label.startsWith('T')) {
+      return (int.tryParse(label.substring(1)) ?? 0) * 3;
+    }
+    return int.tryParse(label) ?? 0;
   }
 
   EngineResult _applyDartThrown(GameState state, GameEvent event) {
@@ -130,8 +144,9 @@ class BurmaRoadEngine implements GameEngine {
     final updatedComp = comp.copyWith(
       score: comp.score + earned,
       dartThrows: [...comp.dartThrows, dartLabel],
-      practiceSuccesses:
-          earned > 0 ? comp.practiceSuccesses + 1 : comp.practiceSuccesses,
+      practiceSuccesses: earned > 0
+          ? comp.practiceSuccesses + 1
+          : comp.practiceSuccesses,
     );
 
     final updatedCompetitors = [
@@ -155,8 +170,9 @@ class BurmaRoadEngine implements GameEngine {
   EngineResult _applyTurnEnded(GameState state, GameEvent event) {
     final idx = state.currentTurnIndex;
     final comp = state.competitors[idx];
-    final totalRounds =
-        state.burmaRoadTargets.isEmpty ? 1 : state.burmaRoadTargets.length;
+    final totalRounds = state.burmaRoadTargets.isEmpty
+        ? 1
+        : state.burmaRoadTargets.length;
 
     final turnCount = state.dartsThrownInTurn.clamp(0, comp.dartThrows.length);
     final turnDarts = turnCount == 0
@@ -164,13 +180,22 @@ class BurmaRoadEngine implements GameEngine {
         : comp.dartThrows.sublist(comp.dartThrows.length - turnCount);
     final target = targetForRound(state.burmaRoadTargets, comp.practiceRound);
     final hitAnything = turnHitsTarget(darts: turnDarts, target: target);
+    final bedScore = target == '3 IN A BED' && hitAnything
+        ? turnDarts.fold<int>(
+            0,
+            (score, dart) => score + _scoreForDartLabel(dart),
+          )
+        : 0;
 
-    final halvedScore = !hitAnything ? (comp.score ~/ 2) : comp.score;
+    final score = !hitAnything ? (comp.score ~/ 2) : comp.score + bedScore;
     final nextRound = comp.practiceRound + 1;
     final finishedAllRounds = nextRound > totalRounds;
 
     final updatedComp = comp.copyWith(
-      score: halvedScore,
+      score: score,
+      practiceSuccesses: target == '3 IN A BED' && hitAnything
+          ? comp.practiceSuccesses + turnDarts.length
+          : comp.practiceSuccesses,
       practiceRound: finishedAllRounds ? comp.practiceRound : nextRound,
       isComplete: finishedAllRounds,
     );

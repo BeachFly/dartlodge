@@ -7,8 +7,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/engines/base_game_engine.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
@@ -16,7 +16,8 @@ import 'package:dart_lodge/features/game/presentation/widgets/player_score_secti
 
 Widget _wrap(Widget child) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    builder: withFlutterAppTheme,
+    theme: materialUiTestTheme(),
     home: Scaffold(body: child),
   );
 }

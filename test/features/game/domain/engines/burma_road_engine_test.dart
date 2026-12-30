@@ -174,11 +174,17 @@ void main() {
     successful = _throw(engine, successful, segment: 20, multiplier: 1);
     successful = _throw(engine, successful, segment: 20, multiplier: 2);
     successful = _throw(engine, successful, segment: 20, multiplier: 3);
+    expect(
+      successful.competitors.single.score,
+      40,
+      reason: 'Bed darts do not score before the complete visit is known.',
+    );
 
     final completed = _endTurn(engine, successful, 'c1');
     expect(completed.state.isComplete, isTrue);
     expect(completed.state.winnerCompetitorId, 'c1');
     expect(completed.state.competitors.single.score, 160);
+    expect(completed.state.competitors.single.practiceSuccesses, 3);
 
     var partial = _startTurn(
       engine,
@@ -192,7 +198,8 @@ void main() {
     final missed = _endTurn(engine, partial, 'c1');
     expect(missed.state.isComplete, isFalse);
     expect(missed.state.competitors.single.practiceRound, 2);
-    expect(missed.state.competitors.single.score, 49);
+    expect(missed.state.competitors.single.score, 20);
+    expect(missed.state.competitors.single.practiceSuccesses, 0);
   });
 
   test('3 in a bed accepts three bulls, including mixed single and double', () {

@@ -6,16 +6,17 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dot_row_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/simplified_dart_input_grid_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {bool dark = false}) {
   return MaterialApp(
-    theme: dark ? AppTheme.dark() : AppTheme.light(),
+    builder: flutterAppThemeBuilder(dark: dark),
+    theme: materialUiTestTheme(dark: dark),
     localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,

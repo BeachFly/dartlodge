@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/core/game/capture_correction_sink.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
 import 'package:dart_lodge/core/providers/board_camera_preview_provider.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
 import 'package:dart_lodge/features/game/domain/engines/base_game_engine.dart';
@@ -174,7 +174,8 @@ Widget _buildApp(_FakeActiveCountUpNotifier notifier,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );

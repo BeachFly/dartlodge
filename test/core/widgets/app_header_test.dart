@@ -38,7 +38,7 @@ void main() {
     await flushFontUpdates(tester);
   });
 
-  testWidgets('wordmark uses accessible green and is slightly larger',
+  testWidgets('wordmark uses high-contrast text and remains slightly larger',
       (tester) async {
     await tester.pumpWidget(wrap(const AppHeader()));
     final context = tester.element(find.byType(AppHeader));
@@ -53,9 +53,8 @@ void main() {
 
     expect(spans.map((s) => s.text).toList(), ['DOUBLE ', 'BULL']);
     expect(textWidget.semanticsLabel, 'Double Bull');
-    expect(spans[0].style!.color, AppTheme.accentForeground(context));
+    expect(spans[0].style!.color, cs.onSurface);
     expect(spans[1].style!.color, cs.onSurface);
-    expect(spans[0].style!.color, isNot(spans[1].style!.color));
     expect(textWidget.style!.fontSize, 30);
     await flushFontUpdates(tester);
   });

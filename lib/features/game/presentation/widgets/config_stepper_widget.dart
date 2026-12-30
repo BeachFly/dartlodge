@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/app_theme.dart';
 
 class ConfigStepperWidget extends StatelessWidget {
@@ -56,7 +57,7 @@ class ConfigStepperWidget extends StatelessWidget {
           child: Icon(Icons.remove, semanticLabel: decrementSemanticLabel),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space1),
           child: Text('$value', style: Theme.of(context).textTheme.titleLarge),
         ),
         OutlinedButton(

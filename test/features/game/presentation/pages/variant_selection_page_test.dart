@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
 import 'package:dart_lodge/core/utils/app_colors.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/presentation/pages/variant_selection_page.dart';
@@ -94,7 +94,7 @@ Widget _buildApp(
       if (lastConfig != null)
         lastGameConfigProvider.overrideWith(() => _FixedLastGameConfig(lastConfig)),
     ],
-    child: MaterialApp.router(theme: dark ? AppTheme.dark() : AppTheme.light(), locale: locale, localizationsDelegates: [
+    child: MaterialApp.router(theme: materialUiTestTheme(dark: dark), builder: flutterAppThemeBuilder(dark: dark), locale: locale, localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         ...GlobalMaterialLocalizations.delegates,
       ], supportedLocales: kSupportedLocales, routerConfig: router),

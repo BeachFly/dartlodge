@@ -68,6 +68,7 @@ void main() {
         PracticeInputButtonsWidget(
           gameType: GameType.burmaRoad,
           currentTarget: 20,
+          burmaRoadTarget: '3 IN A BED',
           enabled: true,
           onDartThrown: thrown.add,
         ),
@@ -82,42 +83,47 @@ void main() {
     await _flushFontUpdates(tester);
   });
 
-  testWidgets('config exposes all 20 numbers and keeps 12–20 selected', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1200));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  testWidgets(
+    'config exposes all 20 numbers and keeps default targets selected',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      _wrap(
-        Builder(
-          builder: (context) => Center(
-            child: ElevatedButton(
-              onPressed: () => showModalBottomSheet<GameConfig>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => const GameConfigPanel(
-                  initialConfig: GameConfig.burmaRoad(),
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => Center(
+              child: ElevatedButton(
+                onPressed: () => showModalBottomSheet<GameConfig>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) => const GameConfigPanel(
+                    initialConfig: GameConfig.burmaRoad(),
+                  ),
                 ),
+                child: const Text('Open'),
               ),
-              child: const Text('Open'),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-
-    for (var number = 1; number <= 20; number++) {
-      final chip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, '$number'),
       );
-      expect(chip.selected, number >= 12);
-    }
-    expect(find.text('HIGH TO LOW'), findsOneWidget);
-    expect(find.text('LOW TO HIGH'), findsOneWidget);
-  });
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final defaultTargets = GameConfig.burmaRoad().maybeMap(
+        burmaRoad: (config) => config.numbers,
+        orElse: () => <int>[],
+      );
+      for (var number = 1; number <= 20; number++) {
+        final chip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, '$number'),
+        );
+        expect(chip.selected, defaultTargets.contains(number));
+      }
+      expect(find.text('HIGH TO LOW'), findsOneWidget);
+      expect(find.text('LOW TO HIGH'), findsOneWidget);
+    },
+  );
 
   testWidgets('a tied Burma Road summary identifies the draw', (tester) async {
     await tester.pumpWidget(

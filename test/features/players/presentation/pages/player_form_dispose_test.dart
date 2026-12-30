@@ -1,12 +1,13 @@
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/players/presentation/pages/create_player_page.dart';
 import 'package:dart_lodge/features/players/presentation/pages/edit_player_page.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dart_lodge/core/utils/app_theme.dart';
 /// Regression tests for the Sentry crashes MY-DARTS-9 / MY-DARTS-G:
 ///
 ///   StateError: Using "ref" when a widget is about to or has been

@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
@@ -20,7 +20,8 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, Locale locale) => ProviderScope(
       child: MaterialApp(
-        theme: AppTheme.light(),
+        builder: withFlutterAppTheme,
+        theme: materialUiTestTheme(),
         locale: locale,
         localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,

@@ -1,5 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
@@ -8,36 +10,39 @@ import 'package:dart_lodge/features/game/domain/models/game_result.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/shanghai_summary_widget.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      localizationsDelegates: [
-        ...AppLocalizations.localizationsDelegates,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
-      home: Scaffold(
-        body: SingleChildScrollView(child: child),
-      ),
-    );
+  localizationsDelegates: [
+    ...AppLocalizations.localizationsDelegates,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: kSupportedLocales,
+  theme: AppTheme.light(),
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
 
 void main() {
-  testWidgets('ShanghaiSummaryWidget (solo) shows hero score + all four rows',
-      (tester) async {
-    await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-      result: ShanghaiResult(
-        competitors: [
-          ShanghaiCompetitorResult(
-            competitorId: 'c1',
-            competitorName: 'Alice',
-            totalScore: 248,
-            shanghaiBonuses: 2,
-            bestRound: 80,
-            roundsPlayed: 7,
+  testWidgets('ShanghaiSummaryWidget (solo) shows hero score + all four rows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ShanghaiSummaryWidget(
+          result: ShanghaiResult(
+            competitors: [
+              ShanghaiCompetitorResult(
+                competitorId: 'c1',
+                competitorName: 'Alice',
+                totalScore: 248,
+                shanghaiBonuses: 2,
+                bestRound: 80,
+                roundsPlayed: 7,
+              ),
+            ],
+            winnerCompetitorId: null,
+            totalRounds: 7,
           ),
-        ],
-        winnerCompetitorId: null,
-        totalRounds: 7,
+        ),
       ),
-    )));
+    );
 
     // Hero card
     expect(find.text('ALICE'), findsOneWidget);
@@ -55,24 +60,29 @@ void main() {
     expect(find.text('7'), findsOneWidget);
   });
 
-  testWidgets('ShanghaiSummaryWidget with zero bonuses still renders',
-      (tester) async {
-    await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-      result: ShanghaiResult(
-        competitors: [
-          ShanghaiCompetitorResult(
-            competitorId: 'c1',
-            competitorName: 'Bob',
-            totalScore: 50,
-            shanghaiBonuses: 0,
-            bestRound: 20,
-            roundsPlayed: 7,
+  testWidgets('ShanghaiSummaryWidget with zero bonuses still renders', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const ShanghaiSummaryWidget(
+          result: ShanghaiResult(
+            competitors: [
+              ShanghaiCompetitorResult(
+                competitorId: 'c1',
+                competitorName: 'Bob',
+                totalScore: 50,
+                shanghaiBonuses: 0,
+                bestRound: 20,
+                roundsPlayed: 7,
+              ),
+            ],
+            winnerCompetitorId: null,
+            totalRounds: 7,
           ),
-        ],
-        winnerCompetitorId: null,
-        totalRounds: 7,
+        ),
       ),
-    )));
+    );
 
     expect(find.text('BOB'), findsOneWidget);
     expect(find.text('SHANGHAIS'), findsOneWidget);
@@ -80,41 +90,46 @@ void main() {
   });
 
   testWidgets(
-      'ShanghaiSummaryWidget multi-player shows winner hero + per-player breakdown',
-      (tester) async {
-    await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-      result: ShanghaiResult(
-        competitors: [
-          ShanghaiCompetitorResult(
-            competitorId: 'c1',
-            competitorName: 'Alice',
-            totalScore: 110,
-            shanghaiBonuses: 1,
-            bestRound: 60,
-            roundsPlayed: 7,
+    'ShanghaiSummaryWidget multi-player shows winner hero + per-player breakdown',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ShanghaiSummaryWidget(
+            result: ShanghaiResult(
+              competitors: [
+                ShanghaiCompetitorResult(
+                  competitorId: 'c1',
+                  competitorName: 'Alice',
+                  totalScore: 110,
+                  shanghaiBonuses: 1,
+                  bestRound: 60,
+                  roundsPlayed: 7,
+                ),
+                ShanghaiCompetitorResult(
+                  competitorId: 'c2',
+                  competitorName: 'Bob',
+                  totalScore: 65,
+                  shanghaiBonuses: 0,
+                  bestRound: 30,
+                  roundsPlayed: 7,
+                ),
+              ],
+              winnerCompetitorId: 'c1',
+              totalRounds: 7,
+            ),
           ),
-          ShanghaiCompetitorResult(
-            competitorId: 'c2',
-            competitorName: 'Bob',
-            totalScore: 65,
-            shanghaiBonuses: 0,
-            bestRound: 30,
-            roundsPlayed: 7,
-          ),
-        ],
-        winnerCompetitorId: 'c1',
-        totalRounds: 7,
-      ),
-    )));
+        ),
+      );
 
-    // Hero shows the winner.
-    expect(find.text('ALICE'), findsOneWidget);
-    expect(find.text('WINNER'), findsOneWidget);
-    // Bob is surfaced as a column too — not hidden because he didn't win.
-    expect(find.text('Bob'), findsOneWidget);
-    // Per-player score row visible.
-    expect(find.text('30'), findsOneWidget);
-  });
+      // Hero shows the winner.
+      expect(find.text('ALICE'), findsOneWidget);
+      expect(find.text('WINNER'), findsOneWidget);
+      // Bob is surfaced as a column too — not hidden because he didn't win.
+      expect(find.text('Bob'), findsOneWidget);
+      // Per-player score row visible.
+      expect(find.text('30'), findsOneWidget);
+    },
+  );
 
   group('ended early from the menu', () {
     Color onSurface() => AppTheme.light().colorScheme.onSurface;
@@ -156,23 +171,29 @@ void main() {
       ),
     ];
 
-    testWidgets(
-        'multi-player: badge + "No winner" hero, nobody headlined, '
+    testWidgets('multi-player: badge + "No winner" hero, nobody headlined, '
         'breakdown keeps every player', (tester) async {
-      await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-        result: ShanghaiResult(
-          competitors: fourPlayers,
-          winnerCompetitorId: null,
-          totalRounds: 7,
-          endedEarly: true,
+      await tester.pumpWidget(
+        _wrap(
+          const ShanghaiSummaryWidget(
+            result: ShanghaiResult(
+              competitors: fourPlayers,
+              winnerCompetitorId: null,
+              totalRounds: 7,
+              endedEarly: true,
+            ),
+          ),
         ),
-      )));
+      );
 
       expect(find.text('ENDED EARLY'), findsOneWidget);
       expect(find.text('NO WINNER'), findsOneWidget);
       // The hero uppercases its headline; the breakdown keeps names as-is.
-      expect(find.text('ANA'), findsNothing,
-          reason: 'the first-listed leader must not headline the hero');
+      expect(
+        find.text('ANA'),
+        findsNothing,
+        reason: 'the first-listed leader must not headline the hero',
+      );
       expect(find.text('WINNER'), findsNothing);
       // No hero side stats: TOTAL SCORE appears only as the table row.
       expect(find.text('SHANGHAIS'), findsNothing);
@@ -182,25 +203,30 @@ void main() {
       }
     });
 
-    testWidgets('solo: badge, player still named, score not emphasised',
-        (tester) async {
-      await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-        result: ShanghaiResult(
-          competitors: [
-            ShanghaiCompetitorResult(
-              competitorId: 'c1',
-              competitorName: 'Alice',
-              totalScore: 14,
-              shanghaiBonuses: 0,
-              bestRound: 8,
-              roundsPlayed: 3,
+    testWidgets('solo: badge, player still named, score not emphasised', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ShanghaiSummaryWidget(
+            result: ShanghaiResult(
+              competitors: [
+                ShanghaiCompetitorResult(
+                  competitorId: 'c1',
+                  competitorName: 'Alice',
+                  totalScore: 14,
+                  shanghaiBonuses: 0,
+                  bestRound: 8,
+                  roundsPlayed: 3,
+                ),
+              ],
+              winnerCompetitorId: null,
+              totalRounds: 7,
+              endedEarly: true,
             ),
-          ],
-          winnerCompetitorId: null,
-          totalRounds: 7,
-          endedEarly: true,
+          ),
         ),
-      )));
+      );
 
       expect(find.text('ENDED EARLY'), findsOneWidget);
       expect(find.text('ALICE'), findsOneWidget);
@@ -210,39 +236,49 @@ void main() {
       }
     });
 
-    testWidgets('a natural end keeps the emphasised hero and no badge',
-        (tester) async {
-      await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-        result: ShanghaiResult(
-          competitors: [
-            ShanghaiCompetitorResult(
-              competitorId: 'c1',
-              competitorName: 'Alice',
-              totalScore: 248,
-              shanghaiBonuses: 0,
-              bestRound: 80,
-              roundsPlayed: 7,
+    testWidgets('a natural end keeps the emphasised hero and no badge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ShanghaiSummaryWidget(
+            result: ShanghaiResult(
+              competitors: [
+                ShanghaiCompetitorResult(
+                  competitorId: 'c1',
+                  competitorName: 'Alice',
+                  totalScore: 248,
+                  shanghaiBonuses: 0,
+                  bestRound: 80,
+                  roundsPlayed: 7,
+                ),
+              ],
+              winnerCompetitorId: null,
+              totalRounds: 7,
             ),
-          ],
-          winnerCompetitorId: null,
-          totalRounds: 7,
+          ),
         ),
-      )));
+      );
 
       expect(find.text('ENDED EARLY'), findsNothing);
       final heroScore = tester.widgetList<Text>(find.text('248')).first;
       expect(heroScore.style?.color, isNot(onSurface()));
     });
 
-    testWidgets('a multi-player win keeps the winner hero and no badge',
-        (tester) async {
-      await tester.pumpWidget(_wrap(const ShanghaiSummaryWidget(
-        result: ShanghaiResult(
-          competitors: fourPlayers,
-          winnerCompetitorId: 'c2',
-          totalRounds: 7,
+    testWidgets('a multi-player win keeps the winner hero and no badge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const ShanghaiSummaryWidget(
+            result: ShanghaiResult(
+              competitors: fourPlayers,
+              winnerCompetitorId: 'c2',
+              totalRounds: 7,
+            ),
+          ),
         ),
-      )));
+      );
 
       expect(find.text('ENDED EARLY'), findsNothing);
       expect(find.text('NO WINNER'), findsNothing);

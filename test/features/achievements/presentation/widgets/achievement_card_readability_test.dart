@@ -8,13 +8,14 @@
 // Cards are now full-width rows sized to their content, the date uses
 // `awardForeground`, and progress numbers are grouped per locale.
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/features/achievements/domain/achievement_metrics.dart';
 import 'package:dart_lodge/features/achievements/domain/achievement_status.dart';
 import 'package:dart_lodge/features/achievements/domain/achievements_registry.dart';

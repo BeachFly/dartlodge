@@ -459,12 +459,20 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                         // The highlight widget treats null as the bull; map Bob's
                         // 27's bull-round segment (25) to null so the finale lights
                         // up the bullseye, not a (non-existent) number 25 (#588).
-                        currentTarget: (isBobs27 && effectiveTarget == 25)
-                            ? null
-                            : effectiveTarget,
+                        currentTarget: isBurmaRoad
+                            ? int.tryParse(burmaRoadTarget ?? '')
+                            : (isBobs27 && effectiveTarget == 25)
+                                ? null
+                                : effectiveTarget,
                         doublesOnly: doublesOnly,
                         bobs27: isBobs27,
-                        noHighlight: isCatch40 || isCheckout,
+                        noHighlight: isCatch40 ||
+                            isCheckout ||
+                            (isBurmaRoad && burmaRoadTarget == '3 IN A BED'),
+                        highlightDoubles:
+                            isBurmaRoad && burmaRoadTarget == 'DOUBLE',
+                        highlightTriples:
+                            isBurmaRoad && burmaRoadTarget == 'TRIPLE',
                       ),
                     ),
                   if (!cameraFirst) targetDisplay,
@@ -541,15 +549,12 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                         !gs.isComplete &&
                         (gs.dartsThrownInTurn > 0 ||
                             gs.competitors.any((c) => c.dartThrows.isNotEmpty)),
-                    // #627: NEXT ROUND is gated on ≥1 dart on every board (the
-                    // mis-tap guard first added for Shanghai/ATC in #289/#336 is
-                    // now consistent everywhere). Tapping with 0 darts would
-                    // silently hand the turn over (filling 3 MISS), which reads as
-                    // an accidental forfeit; a deliberate pass remains available by
-                    // throwing a MISS, then NEXT. 1–2 darts advance silently with
-                    // MISS-fill, no confirmation. Catch 40 uses NEXT TARGET
-                    // (`showNextTarget`) below, so this gate doesn't apply to it.
-                    showNextRound: !gs.isComplete && gs.dartsThrownInTurn > 0,
+                    // Burma Road explicitly permits passing a target without
+                    // throwing: NEXT ROUND fills all three slots with MISS.
+                    // Other modes retain the 0-dart accidental-skip guard.
+                    showNextRound:
+                        !gs.isComplete &&
+                        (isBurmaRoad || gs.dartsThrownInTurn > 0),
                     showNextTarget:
                         isCatch40 &&
                         (gs.catch40TargetRemaining == 0 ||

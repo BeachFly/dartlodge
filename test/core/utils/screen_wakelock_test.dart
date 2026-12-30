@@ -58,7 +58,11 @@ void main() {
       final offenders = <String>[];
       for (final entity in Directory('lib').listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
-        if (entity.path.endsWith('core/utils/screen_wakelock.dart')) continue;
+        if (entity.path
+            .replaceAll(Platform.pathSeparator, '/')
+            .endsWith('core/utils/screen_wakelock.dart')) {
+          continue;
+        }
         if (entity.readAsStringSync().contains('wakelock_plus')) {
           offenders.add(entity.path);
         }

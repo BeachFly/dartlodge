@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/features/settings/presentation/widgets/language_selector.dart';
@@ -28,14 +29,16 @@ void main() {
       'calls onChanged', (tester) async {
     Locale? picked;
     var called = false;
-    await tester.pumpWidget(wrap(
-      appLocale: const Locale('en'),
-      value: null,
-      onChanged: (l) {
-        called = true;
-        picked = l;
-      },
-    ));
+    await tester.pumpWidget(
+      wrap(
+        appLocale: const Locale('en'),
+        value: null,
+        onChanged: (l) {
+          called = true;
+          picked = l;
+        },
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Language'), findsOneWidget);
@@ -52,13 +55,12 @@ void main() {
     expect(picked, const Locale('fr'));
   });
 
-  testWidgets('French: row label and system option are localized',
-      (tester) async {
-    await tester.pumpWidget(wrap(
-      appLocale: const Locale('fr'),
-      value: null,
-      onChanged: (_) {},
-    ));
+  testWidgets('French: row label and system option are localized', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(appLocale: const Locale('fr'), value: null, onChanged: (_) {}),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Langue'), findsOneWidget);
@@ -69,14 +71,16 @@ void main() {
       'onChanged(null)', (tester) async {
     Locale? picked = const Locale('fr');
     var called = false;
-    await tester.pumpWidget(wrap(
-      appLocale: const Locale('en'),
-      value: const Locale('fr'),
-      onChanged: (l) {
-        called = true;
-        picked = l;
-      },
-    ));
+    await tester.pumpWidget(
+      wrap(
+        appLocale: const Locale('en'),
+        value: const Locale('fr'),
+        onChanged: (l) {
+          called = true;
+          picked = l;
+        },
+      ),
+    );
     await tester.pumpAndSettle();
 
     // Trailing shows the current pick's autonym.
@@ -96,11 +100,13 @@ void main() {
   testWidgets('tapping the already-selected option closes the dialog '
       '(no dead-end)', (tester) async {
     var called = false;
-    await tester.pumpWidget(wrap(
-      appLocale: const Locale('en'),
-      value: const Locale('fr'),
-      onChanged: (_) => called = true,
-    ));
+    await tester.pumpWidget(
+      wrap(
+        appLocale: const Locale('en'),
+        value: const Locale('fr'),
+        onChanged: (_) => called = true,
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Language'));

@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' as flutter_material;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +14,6 @@ import 'package:dart_lodge/core/sound/sound_cue.dart';
 import 'package:dart_lodge/core/sound/sound_port.dart';
 import 'package:dart_lodge/core/sound/sound_port_provider.dart';
 import 'package:dart_lodge/core/utils/app_colors.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/pages/cricket_board_page.dart';
@@ -169,7 +170,8 @@ Widget _buildApp(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -191,7 +193,8 @@ Widget _buildAppWithContainer(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -221,7 +224,8 @@ Widget _buildAppCameraFirst(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       routerConfig: router,
     ),
   );
@@ -256,14 +260,18 @@ void main() {
         ...GlobalMaterialLocalizations.delegates,
       ],
           supportedLocales: kSupportedLocales,
-          theme: AppTheme.light(),
+          builder: withFlutterAppTheme,
+          theme: materialUiTestTheme(),
           routerConfig: router,
         ),
       ),
     );
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      find.byType(flutter_material.CircularProgressIndicator),
+      findsOneWidget,
+    );
   });
 
   // ── 2. Error message when state is error ──────────────────────────────────
@@ -757,7 +765,9 @@ void main() {
 
     expect(find.text('End Game?'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'End Game'));
+    await tester.tap(
+      find.widgetWithText(flutter_material.FilledButton, 'End Game'),
+    );
     await tester.pumpAndSettle();
 
     // Assert on the captured fake directly. Re-reading

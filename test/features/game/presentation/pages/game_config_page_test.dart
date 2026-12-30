@@ -5,10 +5,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/presentation/pages/game_config_page.dart';
 
@@ -26,7 +26,8 @@ Future<GameConfig?> _openPanel(
         ...GlobalMaterialLocalizations.delegates,
       ],
     supportedLocales: kSupportedLocales,
-    theme: AppTheme.light(),
+    builder: withFlutterAppTheme,
+    theme: materialUiTestTheme(),
     home: Scaffold(
       body: Builder(
         builder: (context) => Center(
@@ -77,7 +78,8 @@ void main() {
         ...GlobalMaterialLocalizations.delegates,
       ],
         supportedLocales: kSupportedLocales,
-        theme: AppTheme.light(),
+        builder: withFlutterAppTheme,
+        theme: materialUiTestTheme(),
         home: Scaffold(
           body: Builder(
             builder: (context) => Center(
@@ -178,7 +180,8 @@ void main() {
         ...GlobalMaterialLocalizations.delegates,
       ],
         supportedLocales: kSupportedLocales,
-        theme: AppTheme.light(),
+        builder: withFlutterAppTheme,
+        theme: materialUiTestTheme(),
         home: Scaffold(
           body: Builder(
             builder: (context) => Center(
@@ -262,11 +265,14 @@ void main() {
         ...GlobalMaterialLocalizations.delegates,
       ],
             supportedLocales: kSupportedLocales,
-            theme: AppTheme.light(),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: const TextScaler.linear(2.0)),
-              child: child!,
+            theme: materialUiTestTheme(),
+            builder: (context, child) => wrapWithFlutterAppTheme(
+              context,
+              MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(2.0)),
+                child: child!,
+              ),
             ),
             home: Scaffold(
               body: Builder(

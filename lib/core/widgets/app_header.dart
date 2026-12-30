@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -32,7 +31,6 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final accent = AppTheme.accentForeground(context);
     final isTitled = title != null;
 
     return Padding(
@@ -70,7 +68,7 @@ class AppHeader extends StatelessWidget {
                           child: CustomPaint(
                             size: const Size(36, 30),
                             painter: _DoubleBullMarkPainter(
-                              first: accent,
+                              first: cs.onSurface,
                               second: cs.onSurface,
                             ),
                           ),
@@ -82,7 +80,7 @@ class AppHeader extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: 'DOUBLE ',
-                                style: TextStyle(color: accent),
+                                style: TextStyle(color: cs.onSurface),
                               ),
                               TextSpan(
                                 text: 'BULL',

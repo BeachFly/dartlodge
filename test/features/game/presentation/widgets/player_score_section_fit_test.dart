@@ -10,10 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
@@ -51,7 +51,8 @@ Future<void> _pump(WidgetTester tester, GameState state, double width) async {
   addTearDown(controller.dispose);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       home: Scaffold(
         body: PlayerScoreSectionWidget(
           gameState: state,

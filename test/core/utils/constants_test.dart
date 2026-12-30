@@ -15,6 +15,7 @@ void main() {
       GameType.bobs27: 1,
       GameType.checkoutPractice: 1,
       GameType.countUp: 6,
+      GameType.burmaRoad: null,
     };
 
     test('covers every GameType value', () {

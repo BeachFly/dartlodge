@@ -4,8 +4,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/practice_target_display_widget.dart';
@@ -18,7 +18,8 @@ Widget _wrap(Widget child) => MaterialApp(
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: kSupportedLocales,
-      theme: AppTheme.light(),
+      builder: withFlutterAppTheme,
+      theme: materialUiTestTheme(),
       home: Scaffold(body: child),
     );
 

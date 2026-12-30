@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../../support/material_ui_test_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
@@ -13,7 +14,8 @@ Widget _wrap(Widget child) => MaterialApp(
     ...GlobalMaterialLocalizations.delegates,
   ],
   supportedLocales: kSupportedLocales,
-  theme: AppTheme.light(),
+  builder: withFlutterAppTheme,
+  theme: materialUiTestTheme(),
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 

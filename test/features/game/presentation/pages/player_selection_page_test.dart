@@ -90,6 +90,7 @@ ThemeData _materialUiLightTheme() {
       surface: AppColors.surface,
       onSurface: AppColors.onSurface,
       surfaceContainerLow: AppColors.surfaceContainerLow,
+      surfaceContainerHigh: AppColors.surfaceContainerHigh,
       surfaceContainerHighest: AppColors.surfaceContainerHighest,
       onSurfaceVariant: AppColors.onSurfaceVariant,
     ),
@@ -1264,8 +1265,8 @@ void main() {
             ),
           )
           .color!;
-      expect(text, AppColors.primary);
-      expect(icon, AppColors.primary);
+      expect(text, AppColors.onSurface);
+      expect(icon, AppColors.onSurface);
       for (final bg in lightSurfaces) {
         expect(
           contrast(text, bg),
@@ -1335,6 +1336,12 @@ void main() {
       expect(find.text('No players yet'), findsOneWidget);
       final button = find.widgetWithText(OutlinedButton, 'Add new player');
       expect(button, findsOneWidget);
+      final style = tester.widget<OutlinedButton>(button).style!;
+      expect(style.foregroundColor!.resolve({}), AppColors.onSurface);
+      expect(
+        style.backgroundColor!.resolve({}),
+        AppColors.surfaceContainerHigh,
+      );
       expect(
         tester.getSize(button).height,
         greaterThanOrEqualTo(kMinInteractiveDimension),

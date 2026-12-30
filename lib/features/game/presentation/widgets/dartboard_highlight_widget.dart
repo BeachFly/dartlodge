@@ -21,12 +21,16 @@ class DartboardHighlightWidget extends StatelessWidget {
     required this.doublesOnly,
     this.bobs27 = false,
     this.noHighlight = false,
+    this.highlightDoubles = false,
+    this.highlightTriples = false,
   });
 
-  final int? currentTarget; // 1–20 or null (bull)
+  final int? currentTarget; // 1–20 or bull; special modes use the flags below.
   final bool doublesOnly;
   final bool bobs27;
   final bool noHighlight;
+  final bool highlightDoubles;
+  final bool highlightTriples;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +43,8 @@ class DartboardHighlightWidget extends StatelessWidget {
           doublesOnly: doublesOnly,
           bobs27: bobs27,
           noHighlight: noHighlight,
+          highlightDoubles: highlightDoubles,
+          highlightTriples: highlightTriples,
           colorScheme: colorScheme,
         ),
       ),
@@ -53,12 +59,16 @@ class _DartboardPainter extends CustomPainter {
     required this.colorScheme,
     this.bobs27 = false,
     this.noHighlight = false,
+    this.highlightDoubles = false,
+    this.highlightTriples = false,
   });
 
   final int? currentTarget;
   final bool doublesOnly;
   final bool bobs27;
   final bool noHighlight;
+  final bool highlightDoubles;
+  final bool highlightTriples;
   final ColorScheme colorScheme;
 
   static const List<int> _clockOrder = kDartboardClockOrder;
@@ -98,6 +108,7 @@ class _DartboardPainter extends CustomPainter {
 
   bool get _hasHighlight {
     if (noHighlight) return false;
+    if (highlightDoubles || highlightTriples) return true;
     if (currentTarget == null) return true;
     final t = currentTarget!;
     return t >= 1 && t <= 20;
@@ -109,6 +120,7 @@ class _DartboardPainter extends CustomPainter {
     final radius = size.width / 2;
 
     final bool highlighting = _hasHighlight;
+    final bool specialRingHighlight = highlightDoubles || highlightTriples;
 
     // 1. Draw 20 pie segments (full board radius)
     for (int i = 0; i < 20; i++) {
@@ -116,7 +128,9 @@ class _DartboardPainter extends CustomPainter {
       final isTarget = currentTarget != null && currentTarget == number;
       final isDark = i.isEven;
       final baseColor = isDark ? _darkBase : _lightBase;
-      final opacity = highlighting && !isTarget ? 0.35 : (isTarget && bobs27 ? 0.40 : 1.0);
+      final opacity = highlighting && (!isTarget || specialRingHighlight)
+          ? 0.35
+          : (isTarget && bobs27 ? 0.40 : 1.0);
 
       final startAngle = _segmentStartAngle(i);
       const sweepAngle = pi / 10; // 18 degrees
@@ -148,7 +162,13 @@ class _DartboardPainter extends CustomPainter {
 
       Color color;
       double opacity;
-      if (isTarget && !doublesOnly && !bobs27) {
+      if (highlightTriples) {
+        color = colorScheme.primary;
+        opacity = 1.0;
+      } else if (highlightDoubles) {
+        color = isDark ? _darkColored : _lightColored;
+        opacity = 0.35;
+      } else if (isTarget && !doublesOnly && !bobs27) {
         color = colorScheme.primary;
         opacity = 1.0;
       } else if (isTarget && bobs27) {
@@ -181,7 +201,10 @@ class _DartboardPainter extends CustomPainter {
 
       Color color;
       double opacity;
-      if (isTarget && !doublesOnly && !bobs27) {
+      if (specialRingHighlight) {
+        color = baseColor;
+        opacity = 0.35;
+      } else if (isTarget && !doublesOnly && !bobs27) {
         color = colorScheme.primary;
         opacity = 1.0;
       } else if (isTarget && bobs27) {
@@ -223,7 +246,13 @@ class _DartboardPainter extends CustomPainter {
 
       Color color;
       double opacity;
-      if (isTarget) {
+      if (highlightDoubles) {
+        color = colorScheme.primary;
+        opacity = 1.0;
+      } else if (highlightTriples) {
+        color = isDark ? _darkColored : _lightColored;
+        opacity = 0.35;
+      } else if (isTarget) {
         color = colorScheme.primary;
         opacity = 1.0;
       } else {
@@ -263,7 +292,8 @@ class _DartboardPainter extends CustomPainter {
 
     // 5. Draw single bull ring
     {
-      final isBullTarget = currentTarget == null;
+      final isBullTarget =
+          currentTarget == null && !specialRingHighlight && !noHighlight;
       final color = isBullTarget ? colorScheme.primary : _bullSingle;
       final opacity = highlighting && !isBullTarget ? 0.35 : 1.0;
 
@@ -278,7 +308,8 @@ class _DartboardPainter extends CustomPainter {
 
     // 6. Draw double bull circle
     {
-      final isBullTarget = currentTarget == null;
+      final isBullTarget =
+          currentTarget == null && !specialRingHighlight && !noHighlight;
       final color = isBullTarget ? colorScheme.primary : _bullDouble;
       final opacity = highlighting && !isBullTarget ? 0.35 : 1.0;
 
@@ -298,7 +329,18 @@ class _DartboardPainter extends CustomPainter {
   }
 
   void _drawHighlightGlow(Canvas canvas, Offset center, double radius) {
-    if (currentTarget == null) {
+    if (highlightDoubles || highlightTriples) {
+      final innerRadius = radius *
+          (highlightDoubles ? _rDoubleInner : _rTripleInner);
+      final outerRadius = radius *
+          (highlightDoubles ? _rDoubleOuter : _rTripleOuter);
+      final glowPaint = Paint()
+        ..color = colorScheme.primary.withValues(alpha: 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = outerRadius - innerRadius;
+      canvas.drawCircle(center, (innerRadius + outerRadius) / 2, glowPaint);
+    } else if (currentTarget == null) {
       // Glow on bull
       final glowPaint = Paint()
         ..color = colorScheme.primary.withValues(alpha: 0.3)
@@ -439,6 +481,8 @@ class _DartboardPainter extends CustomPainter {
     return oldDelegate.currentTarget != currentTarget ||
         oldDelegate.doublesOnly != doublesOnly ||
         oldDelegate.bobs27 != bobs27 ||
-        oldDelegate.noHighlight != noHighlight;
+        oldDelegate.noHighlight != noHighlight ||
+        oldDelegate.highlightDoubles != highlightDoubles ||
+        oldDelegate.highlightTriples != highlightTriples;
   }
 }

@@ -59,6 +59,13 @@ void main() {
         startTime: DateTime(2025),
       );
 
+  Game makeBurmaRoadGame() => Game(
+        gameId: 'g1',
+        gameType: GameType.burmaRoad,
+        config: GameConfig.burmaRoad(),
+        startTime: DateTime(2025),
+      );
+
   List<Competitor> makeCompetitors() => [
         Competitor(
           competitorId: 'c1',
@@ -213,6 +220,33 @@ void main() {
     final s = container.read(activePracticeProvider('g1')).value!;
     expect(s.gameState.dartsThrownInTurn, 1);
     expect(s.pendingGameWinnerId, null);
+  });
+
+  test('Burma Road NEXT ROUND from zero darts records three misses', () async {
+    stubBuild(game: makeBurmaRoadGame(), events: [turnStartedEvent()]);
+    await container.read(activePracticeProvider('g1').future);
+
+    await container
+        .read(activePracticeProvider('g1').notifier)
+        .startNextTurn();
+
+    final afterAdvance = container.read(activePracticeProvider('g1')).value!;
+    final competitor = afterAdvance.gameState.competitors.single;
+    expect(competitor.score, 20);
+    expect(competitor.practiceRound, 2);
+    expect(afterAdvance.gameState.dartsThrownInTurn, 0);
+
+    final events = verify(mockEventRepo.appendEvents(captureAny))
+        .captured
+        .expand((batch) => batch as List<GameEvent>)
+        .toList();
+    expect(
+      events
+          .where((event) =>
+              event.eventType == 'DartThrown' && event.payload['segment'] == 0)
+          .length,
+      3,
+    );
   });
 
   // ── 4. processDart sets pendingGameWinnerId when game completes ───────────
